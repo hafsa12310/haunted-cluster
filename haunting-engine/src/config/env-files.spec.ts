@@ -87,6 +87,64 @@ function composeServiceKey(compose: string, service: string, key: string): strin
   return undefined;
 }
 
+// Variables added by the haunted-house spec (CORS, chaos rate limit, proxy trust).
+// Validates: Requirements 9.7, 14.11, 14.12, 14.13
+const SERVER_DEFAULTS: Readonly<Record<string, string>> = {
+  PORT: '4000',
+  CORS_ORIGIN: 'http://localhost:3100',
+  CHAOS_RATE_LIMIT_MAX: '5',
+  CHAOS_RATE_LIMIT_WINDOW_SECONDS: '60',
+  TRUST_PROXY: 'false',
+};
+
+/** Returns the comment text (lines starting with #) directly above `KEY=` in an env file. */
+function commentAbove(path: string, key: string): string {
+  const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+  const idx = lines.findIndex((l) => l.startsWith(`${key}=`));
+  if (idx < 0) throw new Error(`${key} not found in ${path}`);
+  const comments: string[] = [];
+  for (let i = idx - 1; i >= 0 && lines[i].trim().startsWith('#'); i--) {
+    comments.unshift(lines[i].trim());
+  }
+  return comments.join(' ');
+}
+
+describe('server variables (CORS, rate limit, proxy trust)', () => {
+  const envPath = join(ENGINE_DIR, '.env.example');
+  const engineEnv = parseEnvFile(envPath);
+  const compose = readFileSync(join(REPO_ROOT, 'docker-compose.yml'), 'utf8');
+  const engineCompose = composeEnvironment(compose, 'haunting-engine');
+
+  it('lists the variables with their defaults in .env.example', () => {
+    for (const [name, value] of Object.entries(SERVER_DEFAULTS)) {
+      expect({ name, value: engineEnv[name] }).toEqual({ name, value });
+    }
+  });
+
+  it('passes them in the haunting-engine compose service with the same defaults', () => {
+    expect(engineCompose['PORT']).toBe('4000');
+    for (const [name, value] of Object.entries(SERVER_DEFAULTS)) {
+      if (name === 'PORT') continue;
+      expect({ name, value: engineCompose[name] }).toEqual({
+        name,
+        value: `\${${name}:-${value}}`,
+      });
+    }
+  });
+
+  it('documents CORS_ORIGIN and TRUST_PROXY in .env.example', () => {
+    expect(commentAbove(envPath, 'CORS_ORIGIN')).toMatch(/public frontend URL/i);
+    expect(commentAbove(envPath, 'CORS_ORIGIN')).toMatch(/deployed/i);
+    const trust = commentAbove(envPath, 'TRUST_PROXY');
+    expect(trust).toMatch(/true only behind exactly one proxy/i);
+    expect(trust).toMatch(/appends the client address/i);
+  });
+
+  it('documents CORS_ORIGIN in compose as matching the public frontend URL', () => {
+    expect(compose).toMatch(/#\s*CORS_ORIGIN must match the public frontend URL/);
+  });
+});
+
 describe('env files and docker-compose.yml', () => {
   const engineEnv = parseEnvFile(join(ENGINE_DIR, '.env.example'));
   const victimEnv = parseEnvFile(join(REPO_ROOT, 'victim-app', '.env.example'));

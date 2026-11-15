@@ -2,6 +2,7 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import type { ServerOptions } from 'socket.io';
 import { ENGINE_CONFIG } from '../config/config.module';
+import { buildCorsOptions } from '../config/cors-options';
 import type { EngineConfig } from '../config/engine-config';
 
 /**
@@ -9,7 +10,7 @@ import type { EngineConfig } from '../config/engine-config';
  * read when the class is defined, before DI exists, so CORS can't come from the
  * config there; this adapter reads it from the app instead.
  *
- * Requirements: 9.1, 9.5
+ * Requirements: 9.1, 9.5, 14.8
  */
 export class CorsIoAdapter extends IoAdapter {
   private readonly corsOrigin: string;
@@ -20,6 +21,6 @@ export class CorsIoAdapter extends IoAdapter {
   }
 
   override createIOServer(port: number, options?: Partial<ServerOptions>): unknown {
-    return super.createIOServer(port, { ...options, cors: { origin: this.corsOrigin } });
+    return super.createIOServer(port, { ...options, cors: buildCorsOptions(this.corsOrigin) });
   }
 }

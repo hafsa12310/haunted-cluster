@@ -123,6 +123,111 @@
         "chatSessionId": "sess_948c3665-042c-4924-a3ee-d3f2352a492a",
         "timestamp": 1794651847317
       }
+    ],
+    "3.1 Create `chaos-rate-limit.guard.ts` and `rate-limited-chaos.decorator.ts`": [
+      {
+        "executionId": "e09750e1-7f2f-4e1e-bdb7-7136059b1476",
+        "chatSessionId": "sess_98b12f28-55ed-452a-826b-6bd98ea1bbe0",
+        "timestamp": 1794664184397
+      },
+      {
+        "executionId": "e09750e1-7f2f-4e1e-bdb7-7136059b1476",
+        "chatSessionId": "sess_98b12f28-55ed-452a-826b-6bd98ea1bbe0",
+        "timestamp": 1794664229244
+      }
+    ],
+    "3.2 Create `chaos-rate-limit-refund.interceptor.ts`": [
+      {
+        "executionId": "215d6df1-be4b-4110-86ff-1d17d466c456",
+        "chatSessionId": "sess_4d6fd78a-5e88-4c5f-b43b-c84a4a0bc169",
+        "timestamp": 1794664399349
+      },
+      {
+        "executionId": "215d6df1-be4b-4110-86ff-1d17d466c456",
+        "chatSessionId": "sess_4d6fd78a-5e88-4c5f-b43b-c84a4a0bc169",
+        "timestamp": 1794664434681
+      }
+    ],
+    "3.3 Apply the decorator and register providers": [
+      {
+        "executionId": "a842f3e9-7dd0-4ddf-86e6-09636ddc547a",
+        "chatSessionId": "sess_1cfb546e-cff4-4d12-a7f7-1c1b9cff57eb",
+        "timestamp": 1794760896568
+      },
+      {
+        "executionId": "a842f3e9-7dd0-4ddf-86e6-09636ddc547a",
+        "chatSessionId": "sess_1cfb546e-cff4-4d12-a7f7-1c1b9cff57eb",
+        "timestamp": 1794761858031
+      }
+    ],
+    "3. Guard, interceptor and wiring": [
+      {
+        "executionId": "a842f3e9-7dd0-4ddf-86e6-09636ddc547a",
+        "chatSessionId": "sess_1cfb546e-cff4-4d12-a7f7-1c1b9cff57eb",
+        "timestamp": 1794761858075
+      }
+    ],
+    "4.1 Create `config/cors-options.ts` and update `engine/cors-io.adapter.ts`": [
+      {
+        "executionId": "257c805a-5bc3-4c0e-8d45-de365c1993dd",
+        "chatSessionId": "sess_60d38555-0eff-407e-9201-0fdc7cc4e62d",
+        "timestamp": 1794762574619
+      },
+      {
+        "executionId": "257c805a-5bc3-4c0e-8d45-de365c1993dd",
+        "chatSessionId": "sess_60d38555-0eff-407e-9201-0fdc7cc4e62d",
+        "timestamp": 1794762619207
+      }
+    ],
+    "4.2 Create `src/app.setup.ts` and update `main.ts`": [
+      {
+        "executionId": "5761323f-c6c7-4a45-98b0-f55afcdc6f9c",
+        "chatSessionId": "sess_7b1a5760-9a50-46aa-8d5f-21012470574c",
+        "timestamp": 1794763564460
+      },
+      {
+        "executionId": "5761323f-c6c7-4a45-98b0-f55afcdc6f9c",
+        "chatSessionId": "sess_7b1a5760-9a50-46aa-8d5f-21012470574c",
+        "timestamp": 1794763625843
+      }
+    ],
+    "4. Application setup, trust proxy and CORS": [
+      {
+        "executionId": "5761323f-c6c7-4a45-98b0-f55afcdc6f9c",
+        "chatSessionId": "sess_7b1a5760-9a50-46aa-8d5f-21012470574c",
+        "timestamp": 1794763625879
+      }
+    ],
+    "5.1 Update `haunting-engine/.env.example` and the engine service in `docker-compose.yml`": [
+      {
+        "executionId": "33888bdb-fc64-43d9-8c7d-74daef6bc72b",
+        "chatSessionId": "sess_24c7acb0-e8ff-4455-b940-d6405900f5a6",
+        "timestamp": 1794763748114
+      },
+      {
+        "executionId": "33888bdb-fc64-43d9-8c7d-74daef6bc72b",
+        "chatSessionId": "sess_24c7acb0-e8ff-4455-b940-d6405900f5a6",
+        "timestamp": 1794763786710
+      }
+    ],
+    "5.2 Extend `src/config/env-files.spec.ts`": [
+      {
+        "executionId": "7b9722f6-48a2-4eca-9d0f-a7f16f40bc6d",
+        "chatSessionId": "sess_eadcbf92-c098-4706-a020-6275f3825b72",
+        "timestamp": 1794764907254
+      },
+      {
+        "executionId": "7b9722f6-48a2-4eca-9d0f-a7f16f40bc6d",
+        "chatSessionId": "sess_eadcbf92-c098-4706-a020-6275f3825b72",
+        "timestamp": 1794764936875
+      }
+    ],
+    "5. Engine environment files and compose": [
+      {
+        "executionId": "7b9722f6-48a2-4eca-9d0f-a7f16f40bc6d",
+        "chatSessionId": "sess_eadcbf92-c098-4706-a020-6275f3825b72",
+        "timestamp": 1794764936936
+      }
     ]
   }
 }

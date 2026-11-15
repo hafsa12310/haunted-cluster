@@ -5,6 +5,7 @@ import { SetErrorRateDto } from './dto/set-error-rate.dto';
 import { SetLatencyDto } from './dto/set-latency.dto';
 import { SetMemoryLeakDto } from './dto/set-memory-leak.dto';
 import { KnownServicePipe } from './known-service.pipe';
+import { RateLimitedChaos } from './rate-limit/rate-limited-chaos.decorator';
 
 /** The only part of the Express response the controller touches. */
 interface StatusResponse {
@@ -16,7 +17,7 @@ interface StatusResponse {
  * validated by the global ValidationPipe; `:service` by KnownServicePipe.
  * Each forwarded call replies with the status the proxy mapped it to.
  *
- * Requirements: 7.1, 7.3
+ * Requirements: 7.1, 7.3, 9.1, 9.4, 9.6, 9.11
  */
 @Controller('api/chaos')
 export class ChaosProxyController {
@@ -25,12 +26,14 @@ export class ChaosProxyController {
   // Declared before the /:service routes so "reset-all" is never taken as a service name.
   /** Requirements: 7.5 */
   @Post('reset-all')
+  @RateLimitedChaos()
   @HttpCode(200)
   resetAll(): Promise<{ results: ResetResult[] }> {
     return this.proxy.resetAll();
   }
 
   @Post(':service/latency')
+  @RateLimitedChaos()
   latency(
     @Param('service', KnownServicePipe) service: ServiceName,
     @Body() dto: SetLatencyDto,
@@ -40,6 +43,7 @@ export class ChaosProxyController {
   }
 
   @Post(':service/error-rate')
+  @RateLimitedChaos()
   errorRate(
     @Param('service', KnownServicePipe) service: ServiceName,
     @Body() dto: SetErrorRateDto,
@@ -49,6 +53,7 @@ export class ChaosProxyController {
   }
 
   @Post(':service/memory-leak')
+  @RateLimitedChaos()
   memoryLeak(
     @Param('service', KnownServicePipe) service: ServiceName,
     @Body() dto: SetMemoryLeakDto,
@@ -58,6 +63,7 @@ export class ChaosProxyController {
   }
 
   @Post(':service/crash')
+  @RateLimitedChaos()
   crash(
     @Param('service', KnownServicePipe) service: ServiceName,
     @Res({ passthrough: true }) res: StatusResponse,
@@ -66,6 +72,7 @@ export class ChaosProxyController {
   }
 
   @Post(':service/reset')
+  @RateLimitedChaos()
   reset(
     @Param('service', KnownServicePipe) service: ServiceName,
     @Res({ passthrough: true }) res: StatusResponse,

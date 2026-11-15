@@ -66,36 +66,36 @@ Conventions for every task:
     - Add `rate-limit/test-support.ts` (test-only generators and a fake clock), never imported by production code.
     - **Validates: Requirements 9.1, 9.5, 9.12, 9.13, 15.4**
 
-- [ ] 3. Guard, interceptor and wiring
-  - [ ] 3.1 Create `chaos-rate-limit.guard.ts` and `rate-limited-chaos.decorator.ts`
+- [x] 3. Guard, interceptor and wiring
+  - [x] 3.1 Create `chaos-rate-limit.guard.ts` and `rate-limited-chaos.decorator.ts`
     - Guard key is `req.ip` with the `::ffff:` prefix stripped; an undefined `ip` becomes the shared key `unknown` (fails closed). When `reserve` rejects, set the `Retry-After` header and throw `HttpException({ message: 'The ghost needs rest: ... Try again in N seconds.' }, 429)`. When ok, store the reservation on the request.
     - `@RateLimitedChaos()` is `applyDecorators(UseGuards(...), UseInterceptors(...))`.
     - _Requirements: 9.1, 9.2, 9.3, 9.9, 9.10_
 
-  - [ ] 3.2 Create `chaos-rate-limit-refund.interceptor.ts`
+  - [x] 3.2 Create `chaos-rate-limit-refund.interceptor.ts`
     - Wrap the handler with `catchError`: on an `HttpException` with status 400 or 404 call `refund` and rethrow; any other error is rethrown untouched.
     - _Requirements: 9.12_
 
-  - [ ] 3.3 Apply the decorator and register providers
+  - [x] 3.3 Apply the decorator and register providers
     - Put `@RateLimitedChaos()` on the six `POST` handlers in `chaos-proxy.controller.ts` (latency, error-rate, memory-leak, crash, reset, reset-all) and on nothing else. Register the service, guard, interceptor and `CLOCK` in `chaos-proxy.module.ts`. Validation, forwarding, status mapping and event recording stay unchanged.
     - _Requirements: 9.1, 9.4, 9.6, 9.11_
 
-- [ ] 4. Application setup, trust proxy and CORS
-  - [ ] 4.1 Create `config/cors-options.ts` and update `engine/cors-io.adapter.ts`
+- [x] 4. Application setup, trust proxy and CORS
+  - [x] 4.1 Create `config/cors-options.ts` and update `engine/cors-io.adapter.ts`
     - `buildCorsOptions(origin)` returns `{ origin, methods: ['GET','POST','OPTIONS'], exposedHeaders: ['Retry-After'] }`. The Socket.IO adapter passes the same object as `cors`.
     - _Requirements: 14.8_
 
-  - [ ] 4.2 Create `src/app.setup.ts` and update `main.ts`
+  - [x] 4.2 Create `src/app.setup.ts` and update `main.ts`
     - `configureApp(app, config)`: `app.set('trust proxy', config.trustProxy ? 1 : false)`, global `ValidationPipe({ whitelist: true })`, `enableCors(buildCorsOptions(...))`, `CorsIoAdapter`, `enableShutdownHooks()`. `main.ts` uses `NestFactory.create<NestExpressApplication>` then `configureApp`; a `ConfigError` still logs and exits with code 1.
     - _Requirements: 9.8, 9.9, 9.10, 14.8_
 
-- [ ] 5. Engine environment files and compose
-  - [ ] 5.1 Update `haunting-engine/.env.example` and the engine service in `docker-compose.yml`
+- [x] 5. Engine environment files and compose
+  - [x] 5.1 Update `haunting-engine/.env.example` and the engine service in `docker-compose.yml`
     - Add `PORT`, `CORS_ORIGIN` (comment: set it to the public frontend URL when deployed), `CHAOS_RATE_LIMIT_MAX`, `CHAOS_RATE_LIMIT_WINDOW_SECONDS` and `TRUST_PROXY` (comment: `true` only behind exactly one proxy that appends the client address) with a one-line description each.
     - Pass `CORS_ORIGIN`, `CHAOS_RATE_LIMIT_MAX`, `CHAOS_RATE_LIMIT_WINDOW_SECONDS` and `TRUST_PROXY` as `${NAME:-default}` in compose, with a comment at `CORS_ORIGIN` saying it must match the public frontend URL.
     - _Requirements: 9.7, 14.8, 14.11, 14.12, 14.13_
 
-  - [ ] 5.2 Extend `src/config/env-files.spec.ts`
+  - [x] 5.2 Extend `src/config/env-files.spec.ts`
     - Assert the new variables and defaults appear in `.env.example` and compose, and that the two comments exist.
     - _Requirements: 9.7, 14.11, 14.12, 14.13_
 

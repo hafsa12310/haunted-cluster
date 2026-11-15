@@ -109,6 +109,8 @@ services:
     ports:
       - "4000:4000"
     restart: unless-stopped
+    # CORS_ORIGIN must match the public frontend URL (http://localhost:3100 locally).
+    # TRUST_PROXY=true only behind exactly one proxy that appends the client address.
     environment:
       PORT: 4000
       PROMETHEUS_URL: http://prometheus:9090
@@ -117,7 +119,10 @@ services:
       ORDERS_URL: http://orders:3001
       PAYMENTS_URL: http://payments:3002
       POLL_INTERVAL_MS: 2000
-      CORS_ORIGIN: http://localhost:3100
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3100}
+      CHAOS_RATE_LIMIT_MAX: ${CHAOS_RATE_LIMIT_MAX:-5}
+      CHAOS_RATE_LIMIT_WINDOW_SECONDS: ${CHAOS_RATE_LIMIT_WINDOW_SECONDS:-60}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
       ANOMALY_ALPHA: ${ANOMALY_ALPHA:-0.1}
       ANOMALY_Z_THRESHOLD: ${ANOMALY_Z_THRESHOLD:-3}
       ANOMALY_WARMUP_POLLS: ${ANOMALY_WARMUP_POLLS:-30}
