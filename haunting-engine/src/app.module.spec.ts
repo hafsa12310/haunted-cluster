@@ -1,7 +1,9 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './app.module';
+import { configureApp } from './app.setup';
 import { ChaosLogService } from './chaos-proxy/chaos-log.service';
 import { CHAOS_NOTIFIER, ChaosProxyService } from './chaos-proxy/chaos-proxy.service';
 import { loadEngineConfig } from './config/engine-config';
@@ -70,6 +72,40 @@ describe('AppModule boot with the intelligence layer', () => {
     expect(snapshot).toBeDefined();
     expect(snapshot?.anomalies).toEqual([]);
     expect(snapshot?.forecasts).toEqual([]);
+  });
+});
+
+/**
+ * Full AppModule (including the chaos rate-limit providers) plus the shared
+ * `configureApp` setup: init must resolve.
+ *
+ * Requirements: haunted-house 15.5
+ */
+describe('AppModule with configureApp and the chaos rate limit', () => {
+  let app: NestExpressApplication;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(CONFIG)] })
+      .overrideProvider(PrometheusClient)
+      .useValue({ query: jest.fn(fakeQuery) })
+      .compile();
+    app = moduleRef.createNestApplication<NestExpressApplication>();
+    configureApp(app, CONFIG);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('init() resolves without throwing', async () => {
+    // Fake timers only while starting, so the poller's later timers never fire.
+    jest.useFakeTimers();
+    try {
+      await expect(app.init()).resolves.toBeDefined();
+      await jest.advanceTimersByTimeAsync(0);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
 

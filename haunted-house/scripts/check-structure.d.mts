@@ -1,0 +1,12 @@
+export type Rule = (rel: string, text: string) => string[];
+export const checkSharedSrcImport: Rule;
+export const checkAnyWithoutComment: Rule;
+export const checkAudioFramework: Rule;
+export const checkToneImport: Rule;
+export const checkClassComponent: Rule;
+export const checkColourLiteral: Rule;
+export const checkSecretsAndProviders: Rule;
+export const checkChaosPath: Rule;
+export const RULES: Rule[];
+export function checkFile(rel: string, text: string): string[];
+export function scanTree(root: string): string[];

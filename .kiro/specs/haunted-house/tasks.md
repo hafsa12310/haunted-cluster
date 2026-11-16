@@ -99,26 +99,26 @@ Conventions for every task:
     - Assert the new variables and defaults appear in `.env.example` and compose, and that the two comments exist.
     - _Requirements: 9.7, 14.11, 14.12, 14.13_
 
-- [ ] 6. Engine HTTP tests
-  - [ ] 6.1 Write `chaos-rate-limit.http.spec.ts` (limit and Retry-After)
+- [x] 6. Engine HTTP tests
+  - [x] 6.1 Write `chaos-rate-limit.http.spec.ts` (limit and Retry-After)
     - Build the app with `AppModule.forRoot(config)` and `configureApp`, `CHAOS_RATE_LIMIT_MAX=2`, fake victim `fetch`. The third `POST /api/chaos/orders/crash` returns 429 with `{ message }`, `Retry-After` is an integer string with `1 <= value <= window`, the victim was called twice, no third chaos event was recorded.
     - Add `supertest` only if it is not already a devDependency, at an exact pinned version.
     - _Requirements: 9.2, 9.3, 15.6_
 
-  - [ ] 6.2 Write `chaos-rate-limit.spoof.spec.ts` (X-Forwarded-For)
+  - [x] 6.2 Write `chaos-rate-limit.spoof.spec.ts` (X-Forwarded-For)
     - (a) `TRUST_PROXY` unset: `max + 1` requests from one direct address with a different `X-Forwarded-For` each give 429 on the last. (b) `TRUST_PROXY=true`: requests with different client-supplied left-hand entries but the same rightmost entry share a key and the last gets 429; a different rightmost entry gets its own allowance.
     - _Requirements: 9.9, 9.10, 15.11_
 
-  - [ ] 6.3 Write `chaos-rate-limit.routes.spec.ts` (scope, CORS, validation)
+  - [x] 6.3 Write `chaos-rate-limit.routes.spec.ts` (scope, CORS, validation)
     - All six POST routes share one counter; `reset-all` consumes exactly one slot; after the limit, `GET /api/chaos/orders/state`, `GET /api/snapshot` and `GET /health` still answer; invalid DTO bodies and an unknown service are not counted; a limited key does not block another key.
     - CORS: a preflight `OPTIONS` for `POST` with `content-type` from `http://localhost:3100` is accepted, the 429 response carries `Access-Control-Expose-Headers` containing `Retry-After`, another origin gets no `Access-Control-Allow-Origin`.
     - _Requirements: 9.1, 9.4, 9.5, 9.6, 9.12, 14.8_
 
-  - [ ] 6.4 Extend `src/app.module.spec.ts` (AppModule init)
+  - [x] 6.4 Extend `src/app.module.spec.ts` (AppModule init)
     - Build the full `AppModule` with the rate limit in place, run `configureApp`, and assert `app.init()` resolves without throwing. Close the app in `afterAll`.
     - _Requirements: 15.5_
 
-- [ ] 7. Checkpoint A - Engine rate limit: tests green and real boot
+- [x] 7. Checkpoint A - Engine rate limit: tests green and real boot
   - In `haunting-engine/` run `npm run build:shared`, `npm run build`, `npm test`; all exit 0.
   - Start the engine in a separate terminal: `PROMETHEUS_URL=http://localhost:9090 GATEWAY_URL=http://localhost:3000 ORDERS_URL=http://localhost:3001 PAYMENTS_URL=http://localhost:3002 CHAOS_RATE_LIMIT_MAX=5 CHAOS_RATE_LIMIT_WINDOW_SECONDS=60 PORT=4000 npm start`.
   - `curl -fsS http://localhost:4000/health` returns 200. Then `for i in 1 2 3 4 5 6; do curl -s -o /dev/null -D - -X POST http://localhost:4000/api/chaos/gateway/reset | head -n 1; done`: the first five return 502 (no victim running, still counted) and the sixth returns 429. `curl -si -X POST http://localhost:4000/api/chaos/gateway/reset | grep -i -E '^(HTTP|retry-after)'` shows 429 and a `Retry-After` header.
@@ -126,28 +126,28 @@ Conventions for every task:
   - Stop the engine. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 9.2, 9.3, 9.8, 15.9, 15.13_
 
-- [ ] 8. Frontend scaffold
-  - [ ] 8.1 Create the `haunted-house/` project skeleton
+- [x] 8. Frontend scaffold
+  - [x] 8.1 Create the `haunted-house/` project skeleton
     - `package.json` with exact pins (Next 14.2.35, React and React DOM 18.3.1, `socket.io-client` 4.7.5, `tone` 14.7.77, TypeScript 5.5.3, Jest 29.7.0, `jest-environment-jsdom`, fast-check 3.20.0, `@types/node` 20.14.10, `@testing-library/react` 16.0.0 and its jest-dom peer), verifying each with `npm view`. Scripts: `build:shared`, `prebuild` (clean, `build:shared`, `check-shared-dist`, `check-structure`), `build`, `start` (`next start -p 3100 -H 0.0.0.0`), `pretest` (`build:shared` and `check-shared-dist`), `test` (`jest --runInBand`), `typecheck` (`tsc --noEmit`).
     - `tsconfig.json` with `strict: true` and the path alias `@haunted-cluster/shared` to `../shared/dist/index`; `jest.config.mjs` using `next/jest` and jsdom; App Router `app/layout.tsx` and a minimal `app/page.tsx`; `.gitignore` entries for `.next` and `node_modules`.
     - _Requirements: 13.1, 13.3, 13.4, 13.9, 14.1_
 
-  - [ ] 8.2 Environment validation: `lib/engine-url.mjs`, `lib/env.ts`, `next.config.mjs`
+  - [x] 8.2 Environment validation: `lib/engine-url.mjs`, `lib/env.ts`, `next.config.mjs`
     - `parseEngineUrl(raw)` accepts only an absolute `http:` or `https:` URL, strips trailing slashes, and throws an error containing `NEXT_PUBLIC_ENGINE_URL` otherwise. `next.config.mjs` calls it so both `next build` and `next start` fail without serving anything. `lib/env.ts` is the only reader of the variable and exports `ENGINE_URL`; no hardcoded fallback host anywhere else. Add `lib/engine-url.d.mts`.
     - Unit tests: valid http and https, trailing slashes, empty, relative, `ftp:`, garbage; the error names the variable; idempotent re-parse.
     - _Requirements: 1.1, 1.2, 14.7, 14.9, 14.10_
 
-  - [ ] 8.3 Create the structural checks in `scripts/`
+  - [x] 8.3 Create the structural checks in `scripts/`
     - `clean.mjs`, `check-shared-dist.mjs` (requires `index`, `events`, `service-health`, `incident`, `intelligence` and `chaos` `.d.ts` files in `shared/dist`, exits 1 naming the missing file), and `check-structure.mjs` with exported rule functions: import path containing `shared/src`; `any` without an adjacent `//` comment; React, JSX or hooks under `audio/`; `tone` imported outside `audio/audio-engine.ts`; `extends React.Component`, `Component` or `PureComponent`; colour literals outside `design/tokens.ts`; the words `openai`, `anthropic`, `api_key`, `apikey` or a `Bearer ` literal in non-test source; any `/chaos/` URL not preceded by `/api`.
     - Unit tests run each rule against fixture strings (pass and fail cases) and once against the real tree.
     - _Requirements: 6.16, 8.4, 12.6, 13.2, 13.4, 13.5, 13.6, 13.7, 13.8_
 
-  - [ ] 8.4 Create `lib/constants.ts`
+  - [x] 8.4 Create `lib/constants.ts`
     - Every tunable with the documented default: `RECENT_INCIDENTS_LIMIT` 10, `GHOST_MESSAGE_LIMIT` 50, `CHAOS_COOLDOWN_MS` 3000, `CHAOS_REQUEST_TIMEOUT_MS` 5000, `RESULT_VISIBLE_MS` 6000, `SILENCE_MS` 1500, `HEARTBEAT_MIN_BPM` 40, `HEARTBEAT_MAX_BPM` 180, plus the design additions (`MAX_ROOMS`, `RATE_LIMIT_DEFAULT_WAIT_S`, `RETRY_AFTER_MAX_S`, `CHAOS_MARK_VISIBLE_MS`, `AUDIO_RAMP_MS`, `AMBIENT_BASE`, `BLIND_AMBIENT`, `LOST_CONTACT_TONE_LEVEL`, `FORECAST_HEARTBEAT_HORIZON_S`, `FORECAST_HEARTBEAT_FLOOR`, socket backoff and timeout values).
     - Unit test pins the documented defaults.
     - _Requirements: 14.7_
 
-  - [ ] 8.5 Write property test for engine URL parsing
+  - [x] 8.5 Write property test for engine URL parsing
     - **Property 32: Engine URL parsing**
     - File: `lib/engine-url.prop.spec.ts`
     - **Validates: Requirements 1.2, 14.9**

@@ -1,0 +1,35 @@
+{
+  "name": "haunted-house",
+  "version": "0.1.0",
+  "description": "Haunted Cluster frontend: one room per service, a generative soundscape and chaos triggers",
+  "private": true,
+  "scripts": {
+    "build:shared": "tsc -p ../shared/tsconfig.json",
+    "prebuild": "node scripts/clean.mjs && npm run build:shared && node scripts/check-shared-dist.mjs && node scripts/check-structure.mjs",
+    "build": "next build",
+    "start": "next start -p 3100 -H 0.0.0.0",
+    "pretest": "npm run build:shared && node scripts/check-shared-dist.mjs",
+    "test": "jest --runInBand",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "14.2.35",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "socket.io-client": "4.7.5",
+    "tone": "14.7.77"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "6.4.8",
+    "@testing-library/react": "16.0.0",
+    "@types/jest": "29.5.14",
+    "@types/node": "20.14.10",
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.7",
+    "fast-check": "3.20.0",
+    "jest": "29.7.0",
+    "jest-environment-jsdom": "29.7.0",
+    "typescript": "5.5.3"
+  }
+}

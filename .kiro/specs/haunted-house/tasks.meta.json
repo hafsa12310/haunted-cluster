@@ -11,6 +11,10 @@
     "2.5 Write property tests for the store": {
       "status": "passed",
       "lastRunTimestamp": 1794651838978
+    },
+    "8.5 Write property test for engine URL parsing": {
+      "status": "passed",
+      "lastRunTimestamp": 1794830410249
     }
   },
   "executionHistory": {
@@ -227,6 +231,150 @@
         "executionId": "7b9722f6-48a2-4eca-9d0f-a7f16f40bc6d",
         "chatSessionId": "sess_eadcbf92-c098-4706-a020-6275f3825b72",
         "timestamp": 1794764936936
+      }
+    ],
+    "6.1 Write `chaos-rate-limit.http.spec.ts` (limit and Retry-After)": [
+      {
+        "executionId": "a5238f9d-f716-4b1c-ade0-b4e9733146f1",
+        "chatSessionId": "sess_b8a592cd-2f5d-475f-b657-216fddc4d68f",
+        "timestamp": 1794766733730
+      },
+      {
+        "executionId": "a5238f9d-f716-4b1c-ade0-b4e9733146f1",
+        "chatSessionId": "sess_b8a592cd-2f5d-475f-b657-216fddc4d68f",
+        "timestamp": 1794766781018
+      }
+    ],
+    "6.2 Write `chaos-rate-limit.spoof.spec.ts` (X-Forwarded-For)": [
+      {
+        "executionId": "9f1fad06-2764-4435-9924-6eb8565cb12b",
+        "chatSessionId": "sess_ede26592-401a-4457-b8ab-1c044d0336dc",
+        "timestamp": 1794804274424
+      },
+      {
+        "executionId": "9f1fad06-2764-4435-9924-6eb8565cb12b",
+        "chatSessionId": "sess_ede26592-401a-4457-b8ab-1c044d0336dc",
+        "timestamp": 1794804319662
+      }
+    ],
+    "6.3 Write `chaos-rate-limit.routes.spec.ts` (scope, CORS, validation)": [
+      {
+        "executionId": "e7758815-0441-4fa8-935e-b8573a4014cf",
+        "chatSessionId": "sess_267b8e8f-e4f0-4957-b125-677ac7a33369",
+        "timestamp": 1794805806607
+      },
+      {
+        "executionId": "e7758815-0441-4fa8-935e-b8573a4014cf",
+        "chatSessionId": "sess_267b8e8f-e4f0-4957-b125-677ac7a33369",
+        "timestamp": 1794805896945
+      }
+    ],
+    "6.4 Extend `src/app.module.spec.ts` (AppModule init)": [
+      {
+        "executionId": "c4894fef-d1d4-4a7b-a38d-375cc0402520",
+        "chatSessionId": "sess_fc287dad-8b53-4c05-b5ff-7d9758c6bd59",
+        "timestamp": 1794809966209
+      },
+      {
+        "executionId": "c4894fef-d1d4-4a7b-a38d-375cc0402520",
+        "chatSessionId": "sess_fc287dad-8b53-4c05-b5ff-7d9758c6bd59",
+        "timestamp": 1794809997138
+      }
+    ],
+    "6. Engine HTTP tests": [
+      {
+        "executionId": "c4894fef-d1d4-4a7b-a38d-375cc0402520",
+        "chatSessionId": "sess_fc287dad-8b53-4c05-b5ff-7d9758c6bd59",
+        "timestamp": 1794809997216
+      }
+    ],
+    "7. Checkpoint A - Engine rate limit: tests green and real boot": [
+      {
+        "executionId": "e14c709c-9bd8-4b55-acb8-943ff03d6d56",
+        "chatSessionId": "sess_65175f6c-b5f2-4f73-9cd1-2f6cc264d003",
+        "timestamp": 1794817071364
+      },
+      {
+        "executionId": "e14c709c-9bd8-4b55-acb8-943ff03d6d56",
+        "chatSessionId": "sess_65175f6c-b5f2-4f73-9cd1-2f6cc264d003",
+        "timestamp": 1794819661383
+      }
+    ],
+    "8.1 Create the `haunted-house/` project skeleton": [
+      {
+        "executionId": "125f0998-2bb1-47e4-a0fa-8f5cce5d25e8",
+        "chatSessionId": "sess_2229019a-b949-4b42-883e-8821360c7e62",
+        "timestamp": 1794819695994
+      },
+      {
+        "executionId": "125f0998-2bb1-47e4-a0fa-8f5cce5d25e8",
+        "chatSessionId": "sess_2229019a-b949-4b42-883e-8821360c7e62",
+        "timestamp": 1794819797983
+      }
+    ],
+    "8.2 Environment validation: `lib/engine-url.mjs`, `lib/env.ts`, `next.config.mjs`": [
+      {
+        "executionId": "4630100b-86d2-49fc-a0de-266f61d66a2a",
+        "chatSessionId": "sess_54b3f37b-dca1-41f7-a552-6d18fd5bacec",
+        "timestamp": 1794825214592
+      },
+      {
+        "executionId": "4630100b-86d2-49fc-a0de-266f61d66a2a",
+        "chatSessionId": "sess_54b3f37b-dca1-41f7-a552-6d18fd5bacec",
+        "timestamp": 1794829675008
+      },
+      {
+        "executionId": "ac4aaa04-f74f-4f92-a7fe-84aa8830d9b3",
+        "chatSessionId": "sess_b1703d99-c678-4576-ab58-dc50c2874af0",
+        "timestamp": 1794829682923
+      },
+      {
+        "executionId": "ac4aaa04-f74f-4f92-a7fe-84aa8830d9b3",
+        "chatSessionId": "sess_b1703d99-c678-4576-ab58-dc50c2874af0",
+        "timestamp": 1794830199445
+      }
+    ],
+    "8.3 Create the structural checks in `scripts/`": [
+      {
+        "executionId": "57a3eb9e-d6b7-4365-b0ed-033f7368721c",
+        "chatSessionId": "sess_dcfb9d70-f9aa-4b71-a2e4-88ed26cb2279",
+        "timestamp": 1794830213853
+      },
+      {
+        "executionId": "57a3eb9e-d6b7-4365-b0ed-033f7368721c",
+        "chatSessionId": "sess_dcfb9d70-f9aa-4b71-a2e4-88ed26cb2279",
+        "timestamp": 1794830290707
+      }
+    ],
+    "8.4 Create `lib/constants.ts`": [
+      {
+        "executionId": "52edc2f1-b616-414f-87e1-225f0de78256",
+        "chatSessionId": "sess_65964f93-6547-4d5e-9201-d06077abd30e",
+        "timestamp": 1794830322891
+      },
+      {
+        "executionId": "52edc2f1-b616-414f-87e1-225f0de78256",
+        "chatSessionId": "sess_65964f93-6547-4d5e-9201-d06077abd30e",
+        "timestamp": 1794830363724
+      }
+    ],
+    "8.5 Write property test for engine URL parsing": [
+      {
+        "executionId": "6b2e4f26-9a5e-4565-a494-3cfa820ba8a3",
+        "chatSessionId": "sess_662e0e4b-1194-4343-b66f-6bd86d3af027",
+        "timestamp": 1794830388470
+      },
+      {
+        "executionId": "6b2e4f26-9a5e-4565-a494-3cfa820ba8a3",
+        "chatSessionId": "sess_662e0e4b-1194-4343-b66f-6bd86d3af027",
+        "timestamp": 1794830417226
+      }
+    ],
+    "8. Frontend scaffold": [
+      {
+        "executionId": "6b2e4f26-9a5e-4565-a494-3cfa820ba8a3",
+        "chatSessionId": "sess_662e0e4b-1194-4343-b66f-6bd86d3af027",
+        "timestamp": 1794830417256
       }
     ]
   }
