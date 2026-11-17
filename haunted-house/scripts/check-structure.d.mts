@@ -7,6 +7,7 @@ export const checkClassComponent: Rule;
 export const checkColourLiteral: Rule;
 export const checkSecretsAndProviders: Rule;
 export const checkChaosPath: Rule;
+export const checkTestSupportImport: Rule;
 export const RULES: Rule[];
 export function checkFile(rel: string, text: string): string[];
 export function scanTree(root: string): string[];

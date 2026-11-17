@@ -7,6 +7,7 @@ import {
   checkColourLiteral,
   checkSecretsAndProviders,
   checkSharedSrcImport,
+  checkTestSupportImport,
   checkToneImport,
   scanTree,
 } from './check-structure.mjs';
@@ -75,6 +76,14 @@ describe('check-structure rules', () => {
     expect(checkChaosPath('a.ts', "fetch(`${ENGINE_URL}/api/chaos/payments/latency`)")).toHaveLength(0);
   });
 
+  it('15.3 allows test-support imports from test files only', () => {
+    const imp = "import { arbSnapshot } from './test-support';";
+    expect(checkTestSupportImport('state/reducer.ts', imp)).toHaveLength(1);
+    expect(checkTestSupportImport('components/a.tsx', "const m = await import('../state/test-support');")).toHaveLength(1);
+    expect(checkTestSupportImport('state/reducer.spec.ts', imp)).toHaveLength(0);
+    expect(checkTestSupportImport('state/test-support.ts', imp)).toHaveLength(0);
+    expect(checkTestSupportImport('state/a.ts', "import { x } from './support';")).toHaveLength(0);
+  });
   it('the real haunted-house tree has no violations', () => {
     expect(scanTree(path.resolve(__dirname, '..'))).toEqual([]);
   });

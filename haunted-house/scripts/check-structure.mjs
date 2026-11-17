@@ -79,6 +79,12 @@ export function checkChaosPath(rel, text) {
   return eachLine(text, (line) => (/(?<!\/api)\/chaos\//.test(line) ? '/chaos/ URL not preceded by /api' : null));
 }
 
+/** 15.3: test-support modules are imported by test files only. */
+export function checkTestSupportImport(rel, text) {
+  if (isTestFile(rel) || /(?:^|\/)test-support\.[a-z]+$/.test(rel)) return [];
+  const specifier = /(?:from\s*|import\s*\(\s*|require\s*\(\s*|import\s+)['"][^'"]*test-support(?:\.[a-z]+)?['"]/;
+  return eachLine(text, (line) => (specifier.test(line) ? 'test-support imported from non-test source' : null));
+}
 export const RULES = [
   checkSharedSrcImport,
   checkAnyWithoutComment,
@@ -88,6 +94,7 @@ export const RULES = [
   checkColourLiteral,
   checkSecretsAndProviders,
   checkChaosPath,
+  checkTestSupportImport,
 ];
 
 /** Runs every rule on one file; returns "<file>: <rule>: <message>" strings. */

@@ -152,237 +152,237 @@ Conventions for every task:
     - File: `lib/engine-url.prop.spec.ts`
     - **Validates: Requirements 1.2, 14.9**
 
-- [ ] 9. Cluster state and payload validation
-  - [ ] 9.1 Create `state/test-support.ts`
+- [x] 9. Cluster state and payload validation
+  - [x] 9.1 Create `state/test-support.ts`
     - Test-only fast-check generators and `deepFreeze`: `arbService`, `arbSnapshot` (0 to 10 services, statuses including invalid strings), `arbIncident`, `arbForecast`, `arbAnomaly`, `arbClusterAction`, `arbAudioInput` (including `NaN`, `Infinity`, out-of-range values). Never imported by production code (extend `check-structure` if needed).
     - _Requirements: 15.3_
 
-  - [ ] 9.2 Create `state/validate.ts`
+  - [x] 9.2 Create `state/validate.ts`
     - `parseSnapshot`, `parseIncident`, `parseIncidentList`, `parseChaosEvent`, `parseAnomalyReading`, `parseAnomalyCleared`, `parseForecast`, `parseForecastCleared`, each `(raw: unknown) => T | null`, null on any missing or mistyped required field. Service `status` is checked only as a string so a bad status degrades one Room (2.12). Unit tests cover one missing field per event type.
     - _Requirements: 1.11, 2.12_
 
-  - [ ] 9.3 Write property test for invalid payloads
+  - [x] 9.3 Write property test for invalid payloads
     - **Property 2: Invalid payloads leave state unchanged**
     - File: `state/validate.prop.spec.ts`
     - **Validates: Requirements 1.11**
 
-  - [ ] 9.4 Create `state/cluster-state.ts` and `state/connection.ts`
+  - [x] 9.4 Create `state/cluster-state.ts` and `state/connection.ts`
     - `ClusterState`, `ClusterAction`, `initialClusterState`, pure `clusterReducer` and total `connectionReducer`, with the rules in design.md (connect resets everything except `recentIncidents`; connect_error and disconnect clear anomalies and forecasts, set `lostContactAtMs` once, keep incidents; stale snapshots ignored; the same snapshot twice equals once; incident list, upsert and resolve rules; anomaly and forecast upserts and removals; chaos marks; silence deadline `atMs + SILENCE_MS` set when a service newly goes `down`, page visible, never on a first snapshot, always replacing the old deadline).
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 3.2, 3.3, 3.4, 3.9, 3.11, 4.1, 4.2, 4.3, 4.4, 4.15, 4.16, 6.11, 6.19, 8.13_
 
-  - [ ] 9.5 Write unit tests in `state/cluster-state.spec.ts`
+  - [x] 9.5 Write unit tests in `state/cluster-state.spec.ts`
     - Action-by-action examples: reconnect reset, late REST snapshot ignored, 503 path leaves state empty, resolve twice keeps one entry, silence restart not extension, hidden page sets no silence, `connecting` never returns after a failure.
     - _Requirements: 1.5, 1.6, 4.3, 4.4, 6.11, 6.19, 15.1_
 
-  - [ ] 9.6 Write property test for connection transitions
+  - [x] 9.6 Write property test for connection transitions
     - **Property 1: Connection loss and reconnect transitions**
     - File: `state/cluster-state.connection.prop.spec.ts`
     - **Validates: Requirements 1.4, 1.5, 1.6, 3.11, 4.15**
 
-  - [ ] 9.7 Write property test for snapshot idempotence
+  - [x] 9.7 Write property test for snapshot idempotence
     - **Property 3: Snapshot application is idempotent and never goes backwards**
     - File: `state/cluster-state.snapshot.prop.spec.ts`
     - **Validates: Requirements 1.9, 1.10, 3.4**
 
-  - [ ] 9.8 Write property test for incident lists
+  - [x] 9.8 Write property test for incident lists
     - **Property 11: Incident lists stay consistent**
     - File: `state/cluster-state.incidents.prop.spec.ts`
     - **Validates: Requirements 4.1, 4.2, 4.3, 4.4**
 
-- [ ] 10. Selectors, countdown and atmosphere
-  - [ ] 10.1 Create `state/forecast-format.ts`
+- [x] 10. Selectors, countdown and atmosphere
+  - [x] 10.1 Create `state/forecast-format.ts`
     - `roundCountdown(t)` is `Math.max(5, Math.round(t / 5) * 5)`; `selectCountdown(forecast)` gives `"<service> dies in ~<N> s (est.)"`, `"<service> is about to die (~0 s, est.)"` for `0`, `null` for no warning or null time, each with a non-empty `ariaLabel`.
     - Unit tests: `roundCountdown(2) = 5`, `(47) = 45`, `(48) = 50`, the `0` text, the `null` cases.
     - _Requirements: 3.5, 3.6, 3.7, 3.8, 3.10, 3.12, 15.1_
 
-  - [ ] 10.2 Write property test for countdown rounding
+  - [x] 10.2 Write property test for countdown rounding
     - **Property 9: Countdown rounding**
     - File: `state/forecast-format.round.prop.spec.ts`
     - **Validates: Requirements 3.5, 3.6, 3.7**
 
-  - [ ] 10.3 Write property test for countdown visibility
+  - [x] 10.3 Write property test for countdown visibility
     - **Property 10: Countdown shown only for usable warnings**
     - File: `state/forecast-format.select.prop.spec.ts`
     - **Validates: Requirements 3.5, 3.8, 3.10, 3.12**
 
-  - [ ] 10.4 Create `state/atmosphere.ts`
+  - [x] 10.4 Create `state/atmosphere.ts`
     - `atmosphereFor(dread)` with `d = clamp01(finite(dread))`: `darkness = 0.15 + 0.6d`, `flicker = clamp01((d - 0.3) / 0.7)`, `fog = 0.1 + 0.7d`. Unit tests for 0, 0.5, 1, `NaN`, out-of-range.
     - _Requirements: 2.10_
 
-  - [ ] 10.5 Write property test for atmosphere
+  - [x] 10.5 Write property test for atmosphere
     - **Property 7: Atmosphere is monotonic in Dread**
     - File: `state/atmosphere.prop.spec.ts`
     - **Validates: Requirements 2.10**
 
-  - [ ] 10.6 Create `state/format.ts` and `state/selectors.ts`
+  - [x] 10.6 Create `state/format.ts` and `state/selectors.ts`
     - `formatMetric` (dash for null or undefined), `formatSignalValue`, `normalizeStatus`, `selectRooms` (first `MAX_ROOMS` services in order, forced `unknown` on lost contact or a blind snapshot, `[]` with no snapshot), `selectIncidentRows` (open first then recent, newest first, "suspected root" wording, restart caveat, durations frozen at lost contact, recurrence, similar, related chaos), `selectHighlightedServices`, `selectBlind`, `selectAtmosphere`, `selectAudioInput`.
     - _Requirements: 2.1, 2.2, 2.7, 2.8, 2.9, 2.12, 3.1, 3.12, 4.5, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 4.17, 11.9, 11.10_
 
-  - [ ] 10.7 Write unit tests in `state/selectors.spec.ts`
+  - [x] 10.7 Write unit tests in `state/selectors.spec.ts`
     - Examples: nine services show eight Rooms, bad status becomes `unknown` for one Room only, dashes for missing metrics, no wording that states a root cause as fact, caveat shown for a `down` kind, empty incident lists.
     - _Requirements: 2.7, 2.9, 2.12, 4.6, 4.12, 4.13, 11.10, 15.1_
 
-  - [ ] 10.8 Write property test for Room mapping
+  - [x] 10.8 Write property test for Room mapping
     - **Property 4: Rooms map one to one onto services, capped at eight**
     - File: `state/selectors.rooms.prop.spec.ts`
     - **Validates: Requirements 2.1, 2.2, 2.12, 11.9, 11.10**
 
-  - [ ] 10.9 Write property test for lost contact and blindness
+  - [x] 10.9 Write property test for lost contact and blindness
     - **Property 5: Lost contact and blind snapshots make every Room unknown**
     - File: `state/selectors.unknown.prop.spec.ts`
     - **Validates: Requirements 1.7, 2.8**
 
-  - [ ] 10.10 Write property test for metric formatting
+  - [x] 10.10 Write property test for metric formatting
     - **Property 6: Metrics format with a dash for missing values**
     - File: `state/format.prop.spec.ts`
     - **Validates: Requirements 2.7**
 
-  - [ ] 10.11 Write property test for anomaly views
+  - [x] 10.11 Write property test for anomaly views
     - **Property 8: Anomaly effects follow the engine's confirmed set**
     - File: `state/selectors.anomalies.prop.spec.ts`
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.12**
 
-  - [ ] 10.12 Write property test for incident rows
+  - [x] 10.12 Write property test for incident rows
     - **Property 12: Incident rows are ordered, worded and flagged correctly**
     - File: `state/selectors.incidents.prop.spec.ts`
     - **Validates: Requirements 4.5, 4.7, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 4.17**
 
-  - [ ] 10.13 Write property test for open durations
+  - [x] 10.13 Write property test for open durations
     - **Property 13: Open durations freeze at lost contact**
     - File: `state/selectors.duration.prop.spec.ts`
     - **Validates: Requirements 4.8, 4.15**
 
-- [ ] 11. Ghost message builder
-  - [ ] 11.1 Create `state/ghost-messages.ts`
+- [x] 11. Ghost message builder
+  - [x] 11.1 Create `state/ghost-messages.ts`
     - `GhostSourceEvent`, `GhostMessage` (with `source` allowing `'narrator'`), pure `buildGhostMessage(event, at)` returning `null` on a missing or non-finite field, and `ghostReducer` (prepend, dedupe by `id`, cap at `GHOST_MESSAGE_LIMIT`). Wording per design.md: incident opened uses "suspect"/"may", adds "seen this pattern before" for recurrence or similar, and the rounded similarity percentage; forecast uses "~N s (estimate)"; every number comes from the payload.
     - _Requirements: 3.9, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.13, 5.14, 5.15_
 
-  - [ ] 11.2 Write unit tests in `state/ghost-messages.spec.ts`
+  - [x] 11.2 Write unit tests in `state/ghost-messages.spec.ts`
     - One exact-text example per event type, incomplete payload gives `null`, 51st message drops the oldest.
     - _Requirements: 5.2, 5.3, 5.7, 5.15, 15.1_
 
-  - [ ] 11.3 Write property test for the ghost list
+  - [x] 11.3 Write property test for the ghost list
     - **Property 14: Ghost list is bounded and newest first**
     - File: `state/ghost-messages.list.prop.spec.ts`
     - **Validates: Requirements 5.1, 5.2**
 
-  - [ ] 11.4 Write property test for message content
+  - [x] 11.4 Write property test for message content
     - **Property 15: Ghost messages carry the required content**
     - File: `state/ghost-messages.content.prop.spec.ts`
     - **Validates: Requirements 3.9, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.14**
 
-  - [ ] 11.5 Write property test for number provenance
+  - [x] 11.5 Write property test for number provenance
     - **Property 16: Every number in a ghost message comes from its event**
     - File: `state/ghost-messages.numbers.prop.spec.ts`
     - **Validates: Requirements 5.10**
 
-  - [ ] 11.6 Write property test for determinism and purity
+  - [x] 11.6 Write property test for determinism and purity
     - **Property 17: Ghost builder is deterministic and pure**
     - File: `state/ghost-messages.pure.prop.spec.ts`
     - **Validates: Requirements 5.11**
 
-  - [ ] 11.7 Write property test for incomplete events
+  - [x] 11.7 Write property test for incomplete events
     - **Property 18: Incomplete events produce no message**
     - File: `state/ghost-messages.incomplete.prop.spec.ts`
     - **Validates: Requirements 5.15**
 
-- [ ] 12. Chaos client and chaos UI state
-  - [ ] 12.1 Create `lib/chaos-client.ts`
+- [x] 12. Chaos client and chaos UI state
+  - [x] 12.1 Create `lib/chaos-client.ts`
     - `CHAOS_PRESETS`, `sendChaos`, `sendResetAll`, `parseRetryAfter` (must match `/^\d+$/` and be 1 to 3600, else `null`), `classifyStatus`. URLs are always `${engineUrl}/api/chaos/${service}/${path}` and `/api/chaos/reset-all`; JSON body only for latency, errors and memory leak; `AbortController` abort after `CHAOS_REQUEST_TIMEOUT_MS` maps to `engine-unreachable`; 429 gives `{ waitSeconds, waitKnown }` with the 10 s default when the header is invalid; never retries.
     - _Requirements: 8.2, 8.3, 8.4, 8.7, 8.8, 8.9, 8.10, 8.11, 8.14, 8.15, 10.1, 10.2, 10.7_
 
-  - [ ] 12.2 Write unit tests in `lib/chaos-client.spec.ts`
+  - [x] 12.2 Write unit tests in `lib/chaos-client.spec.ts`
     - Fake `fetch`: 429 with `Retry-After: 37` gives 37 and `waitKnown`; 429 without the header gives the 10 s default; a never-resolving request aborts after 5000 ms with fake timers; crash carries no body and no content-type; one request only, no retry; 4xx message list joined with ", "; reset-all failure names no service.
     - _Requirements: 8.2, 8.3, 8.7, 8.11, 8.15, 10.1, 10.2, 10.7, 15.1, 15.2_
 
-  - [ ] 12.3 Write property test for request shape
+  - [x] 12.3 Write property test for request shape
     - **Property 28: Chaos requests go only to the proxy with the right shape**
     - File: `lib/chaos-client.request.prop.spec.ts`
     - **Validates: Requirements 8.2, 8.3, 8.4**
 
-  - [ ] 12.4 Write property test for status mapping
+  - [x] 12.4 Write property test for status mapping
     - **Property 29: Every response status maps to exactly one outcome**
     - File: `lib/chaos-client.status.prop.spec.ts`
     - **Validates: Requirements 8.6, 8.7, 8.8, 8.9**
 
-  - [ ] 12.5 Write property test for Retry-After parsing
+  - [x] 12.5 Write property test for Retry-After parsing
     - **Property 30: Retry-After parsing**
     - File: `lib/chaos-client.retry-after.prop.spec.ts`
     - **Validates: Requirements 10.1, 10.2**
 
-  - [ ] 12.6 Create `state/chaos-ui.ts` with unit tests
+  - [x] 12.6 Create `state/chaos-ui.ts` with unit tests
     - `chaosUiReducer`, `isServiceDisabled`, `isResetAllDisabled`, `rateLimitRemainingSeconds`. Sent sets in-flight and cooldown; completed sets a result visible for `RESULT_VISIBLE_MS`; a `rate-limited` outcome sets a global lock and a newer 429 replaces it. Unit tests: lock expiry re-enables, countdown seconds, result expiry, disabled while not `connected`.
     - _Requirements: 8.5, 8.12, 8.16, 10.3, 10.4, 10.5, 10.6_
 
-  - [ ] 12.7 Write property test for control gating
+  - [x] 12.7 Write property test for control gating
     - **Property 31: Control gating follows connection, cooldown, in-flight and rate limit**
     - File: `state/chaos-ui.prop.spec.ts`
     - **Validates: Requirements 1.8, 8.5, 8.12, 8.16, 10.3, 10.4, 10.5, 10.6**
 
-- [ ] 13. Socket client and snapshot fetch
-  - [ ] 13.1 Create `lib/socket-client.ts` and `lib/engine-api.ts`
+- [x] 13. Socket client and snapshot fetch
+  - [x] 13.1 Create `lib/socket-client.ts` and `lib/engine-api.ts`
     - `createEngineConnection(url, factory, sink)` subscribes to the ten `ServerToClientEvents`, validates each payload, returns a disconnect function. Default factory: `io(url, { transports: ['websocket','polling'], reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, reconnectionDelayMax: 10000, randomizationFactor: 0, timeout: 5000 })` typed with `ServerToClientEvents` and `ClientToServerEvents`. `fetchSnapshot` does one `GET /api/snapshot`; 503 returns `null` silently, other failures log one warning.
     - _Requirements: 1.1, 1.3, 1.5, 1.9, 1.10, 1.11_
 
-  - [ ] 13.2 Write unit tests in `lib/socket-client.spec.ts` and `lib/engine-api.spec.ts`
+  - [x] 13.2 Write unit tests in `lib/socket-client.spec.ts` and `lib/engine-api.spec.ts`
     - Fake emitter socket: subscribes to all ten events, maps `connect`, `connect_error` and `disconnect`, invalid payload warns once and is dropped, default factory options as listed; snapshot fetch 200, 503 (no warning), network error (one warning), called exactly once.
     - _Requirements: 1.3, 1.4, 1.5, 1.9, 1.10, 1.11, 15.1_
 
-- [ ] 14. Audio mapping (pure)
-  - [ ] 14.1 Create `audio/types.ts` and `audio/mapping.ts`
+- [x] 14. Audio mapping (pure)
+  - [x] 14.1 Create `audio/types.ts` and `audio/mapping.ts`
     - `AudioInput`, `AudioMapping`, `AudioCues`, `mapAudio`, `nextSilenceUntil`, `deriveCues` with the rules in design.md: unavailable, lost contact (tone only), blind (fixed ambient), live (ambient from Dread, whispers from latency badness of eligible services, screams from error badness, heartbeat from memory badness or active forecasts), silence zeroing, final `finite01` sanitising and bpm clamping. No Tone.js, React or clock reads.
     - _Requirements: 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 6.13, 6.14, 6.15, 6.16, 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.8_
 
-  - [ ] 14.2 Write unit tests in `audio/mapping.spec.ts`
+  - [x] 14.2 Write unit tests in `audio/mapping.spec.ts`
     - Examples per state (unavailable, lost contact, blind, live, silence active and expired), empty service list, heartbeat off with no trigger, heartbeat bpm bounds, whisper and scream rooms tie to the first in order, a deep-frozen input.
     - _Requirements: 6.7, 6.8, 6.9, 6.11, 6.12, 6.13, 6.15, 15.1_
 
-  - [ ] 14.3 Write property test for ranges
+  - [x] 14.3 Write property test for ranges
     - **Property 19: Audio output is always finite and in range**
     - File: `audio/mapping.range.prop.spec.ts`
     - **Validates: Requirements 6.10, 6.14**
 
-  - [ ] 14.4 Write property test for ambient monotonicity
+  - [x] 14.4 Write property test for ambient monotonicity
     - **Property 20: Ambient intensity is monotonic in Dread**
     - File: `audio/mapping.ambient.prop.spec.ts`
     - **Validates: Requirements 6.6**
 
-  - [ ] 14.5 Write property test for whispers
+  - [x] 14.5 Write property test for whispers
     - **Property 21: Whispers are monotonic in the highest latency badness**
     - File: `audio/mapping.whispers.prop.spec.ts`
     - **Validates: Requirements 6.7**
 
-  - [ ] 14.6 Write property test for screams
+  - [x] 14.6 Write property test for screams
     - **Property 22: Screams are monotonic in the highest error badness**
     - File: `audio/mapping.screams.prop.spec.ts`
     - **Validates: Requirements 6.8**
 
-  - [ ] 14.7 Write property test for the heartbeat
+  - [x] 14.7 Write property test for the heartbeat
     - **Property 23: Heartbeat never slows as memory trouble grows**
     - File: `audio/mapping.heartbeat.prop.spec.ts`
     - **Validates: Requirements 6.9**
 
-  - [ ] 14.8 Write property test for determinism and immutability
+  - [x] 14.8 Write property test for determinism and immutability
     - **Property 24: Audio mapping is deterministic and does not mutate its input**
     - File: `audio/mapping.pure.prop.spec.ts`
     - **Validates: Requirements 6.15**
 
-  - [ ] 14.9 Write property test for overrides
+  - [x] 14.9 Write property test for overrides
     - **Property 25: Lost contact, blindness and silence override the layers**
     - File: `audio/mapping.overrides.prop.spec.ts`
     - **Validates: Requirements 1.8, 6.11, 6.12, 6.13**
 
-  - [ ] 14.10 Write property test for the silence trigger
+  - [x] 14.10 Write property test for the silence trigger
     - **Property 26: Silence is triggered by newly down services, restarts and respects page visibility**
     - File: `state/cluster-state.silence.prop.spec.ts`
     - **Validates: Requirements 6.11, 6.19**
 
-  - [ ] 14.11 Write property test for cues
+  - [x] 14.11 Write property test for cues
     - **Property 27: Cues are a function of the mapping output alone**
     - File: `audio/mapping.cues.prop.spec.ts`
     - **Validates: Requirements 6.11, 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.8**
 
-- [ ] 15. Checkpoint B - Frontend pure logic: tests green and real boot
+- [x] 15. Checkpoint B - Frontend pure logic: tests green and real boot
   - In `haunted-house/` run `npm ci`, `npm run typecheck`, `npm test`; all exit 0 (Jest via `next/jest` does not type-check, so `typecheck` is part of the gate).
   - `NEXT_PUBLIC_ENGINE_URL=http://localhost:4000 npm run build` exits 0. Then `NEXT_PUBLIC_ENGINE_URL=http://localhost:4000 npm run start` in a separate terminal and `curl -fsS -m 10 -o /dev/null -w '%{http_code}\n' http://localhost:3100/` returns 200.
   - `npm run build` with `NEXT_PUBLIC_ENGINE_URL` unset exits non-zero, names the variable and leaves no `.next` output. Break `shared/dist` on purpose (rename `index.d.ts`) and confirm the build stops naming the missing file, then restore it.
