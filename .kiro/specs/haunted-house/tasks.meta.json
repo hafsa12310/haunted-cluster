@@ -1231,6 +1231,248 @@
         "chatSessionId": "sess_2f8706dd-a8df-4dfc-ac1f-2d02e54be467",
         "timestamp": 1794934004145
       }
+    ],
+    "16.1 Create `design/tokens.ts`, `design/tokens-css.ts` and `design/contrast.ts`": [
+      {
+        "executionId": "8d6a3bf6-0340-4f5f-bff8-94bf880e8f15",
+        "chatSessionId": "sess_4f5bc07c-8532-4a0c-8769-6a27325d6b7a",
+        "timestamp": 1794984081676
+      },
+      {
+        "executionId": "8d6a3bf6-0340-4f5f-bff8-94bf880e8f15",
+        "chatSessionId": "sess_4f5bc07c-8532-4a0c-8769-6a27325d6b7a",
+        "timestamp": 1794984166602
+      }
+    ],
+    "16.2 Write tests in `design/tokens.spec.ts`": [
+      {
+        "executionId": "09594d32-b0ee-4a46-87dc-b188ca42f5db",
+        "chatSessionId": "sess_ef659eec-b56a-4a48-9080-33516edfc614",
+        "timestamp": 1794990251372
+      },
+      {
+        "executionId": "09594d32-b0ee-4a46-87dc-b188ca42f5db",
+        "chatSessionId": "sess_ef659eec-b56a-4a48-9080-33516edfc614",
+        "timestamp": 1794990293601
+      }
+    ],
+    "16.3 Add fonts, `app/layout.tsx` and `app/globals.css`": [
+      {
+        "executionId": "6d80b244-b8bd-4f4c-8010-64844d2add2f",
+        "chatSessionId": "sess_01bf10f9-84ed-48f0-bb48-873195c3fa54",
+        "timestamp": 1794990344564
+      },
+      {
+        "executionId": "6d80b244-b8bd-4f4c-8010-64844d2add2f",
+        "chatSessionId": "sess_01bf10f9-84ed-48f0-bb48-873195c3fa54",
+        "timestamp": 1794990412024
+      }
+    ],
+    "16. Design tokens, fonts and global styles": [
+      {
+        "executionId": "6d80b244-b8bd-4f4c-8010-64844d2add2f",
+        "chatSessionId": "sess_01bf10f9-84ed-48f0-bb48-873195c3fa54",
+        "timestamp": 1794990412078
+      }
+    ],
+    "17.1 Create `hooks/useDeadlineClock.ts`, `useReducedMotion.ts`, `usePageVisible.ts`": [
+      {
+        "executionId": "99ce8736-73b3-4db8-b838-d113ad4818fd",
+        "chatSessionId": "sess_436eaa7f-53ee-45da-82cd-e7ec2a036f59",
+        "timestamp": 1794990430978
+      },
+      {
+        "executionId": "99ce8736-73b3-4db8-b838-d113ad4818fd",
+        "chatSessionId": "sess_436eaa7f-53ee-45da-82cd-e7ec2a036f59",
+        "timestamp": 1794990483456
+      }
+    ],
+    "17.2 Create `hooks/useClusterStore.ts`": [
+      {
+        "executionId": "2567e40d-9002-400a-b03a-7f2c82b7a525",
+        "chatSessionId": "sess_431206d6-ed01-4fa8-8929-23cb7a5b3331",
+        "timestamp": 1794990519188
+      },
+      {
+        "executionId": "2567e40d-9002-400a-b03a-7f2c82b7a525",
+        "chatSessionId": "sess_431206d6-ed01-4fa8-8929-23cb7a5b3331",
+        "timestamp": 1794990614066
+      }
+    ],
+    "17. Hooks": [
+      {
+        "executionId": "2567e40d-9002-400a-b03a-7f2c82b7a525",
+        "chatSessionId": "sess_431206d6-ed01-4fa8-8929-23cb7a5b3331",
+        "timestamp": 1794990614109
+      }
+    ],
+    "18.1 Create `components/HouseScene.tsx` and `components/RoomFacade.tsx`": [
+      {
+        "executionId": "673d66c0-1373-463b-be77-d67349bb5b43",
+        "chatSessionId": "sess_6edc2a79-2093-4755-8c8d-75000664a58b",
+        "timestamp": 1794997352214
+      },
+      {
+        "executionId": "673d66c0-1373-463b-be77-d67349bb5b43",
+        "chatSessionId": "sess_6edc2a79-2093-4755-8c8d-75000664a58b",
+        "timestamp": 1794997438093
+      },
+      {
+        "executionId": "b19c3b5b-cbcf-4c73-bf7a-47ad515fc80d",
+        "chatSessionId": "sess_aef423de-0385-4f71-aef3-121d64476384",
+        "timestamp": 1794997519618
+      },
+      {
+        "executionId": "b19c3b5b-cbcf-4c73-bf7a-47ad515fc80d",
+        "chatSessionId": "sess_aef423de-0385-4f71-aef3-121d64476384",
+        "timestamp": 1794997560718
+      }
+    ],
+    "18.2 Create `components/RoomView.tsx`, `AnomalyBadge.tsx`, `ForecastBadge.tsx`, `ChaosMark.tsx`": [
+      {
+        "executionId": "e3495536-ba55-4ed0-a339-a98c4490fac9",
+        "chatSessionId": "sess_b9176a94-de1f-4722-a31e-5238519e098b",
+        "timestamp": 1795002482626
+      },
+      {
+        "executionId": "e3495536-ba55-4ed0-a339-a98c4490fac9",
+        "chatSessionId": "sess_b9176a94-de1f-4722-a31e-5238519e098b",
+        "timestamp": 1795002570701
+      },
+      {
+        "executionId": "c5c5879d-3907-4d93-9792-4ed6cb3b130f",
+        "chatSessionId": "sess_5bbe5d4c-31d2-4cfe-843b-91c48b98ea55",
+        "timestamp": 1795002632373
+      },
+      {
+        "executionId": "c5c5879d-3907-4d93-9792-4ed6cb3b130f",
+        "chatSessionId": "sess_5bbe5d4c-31d2-4cfe-843b-91c48b98ea55",
+        "timestamp": 1795002669193
+      }
+    ],
+    "18.3 Create `components/ConnectionBanner.tsx` and `BlindNotice.tsx`": [
+      {
+        "executionId": "bc41f5a5-e15c-4535-b252-adf7e18b1cc5",
+        "chatSessionId": "sess_7f3cf71d-209e-4528-8d30-0ef94adaac99",
+        "timestamp": 1795003060466
+      },
+      {
+        "executionId": "bc41f5a5-e15c-4535-b252-adf7e18b1cc5",
+        "chatSessionId": "sess_7f3cf71d-209e-4528-8d30-0ef94adaac99",
+        "timestamp": 1795003108602
+      }
+    ],
+    "18. Haunted scene, Rooms and badges": [
+      {
+        "executionId": "bc41f5a5-e15c-4535-b252-adf7e18b1cc5",
+        "chatSessionId": "sess_7f3cf71d-209e-4528-8d30-0ef94adaac99",
+        "timestamp": 1795003108656
+      }
+    ],
+    "19.1 Create `components/IncidentPanel.tsx` and `IncidentRow.tsx`": [
+      {
+        "executionId": "7d987e90-911d-46cb-b3a2-51219b24e760",
+        "chatSessionId": "sess_69385021-3b55-4889-8aa1-19ccd00c1642",
+        "timestamp": 1795003391100
+      },
+      {
+        "executionId": "7d987e90-911d-46cb-b3a2-51219b24e760",
+        "chatSessionId": "sess_69385021-3b55-4889-8aa1-19ccd00c1642",
+        "timestamp": 1795003443302
+      }
+    ],
+    "19.2 Create `components/GhostArea.tsx`": [
+      {
+        "executionId": "4694e452-3f0f-496e-a18e-4f5e1b7771b4",
+        "chatSessionId": "sess_834345d9-6bf1-4e08-8865-bb6a717d915a",
+        "timestamp": 1795003671547
+      },
+      {
+        "executionId": "4694e452-3f0f-496e-a18e-4f5e1b7771b4",
+        "chatSessionId": "sess_834345d9-6bf1-4e08-8865-bb6a717d915a",
+        "timestamp": 1795003714216
+      }
+    ],
+    "19. Incident panel and ghost area": [
+      {
+        "executionId": "4694e452-3f0f-496e-a18e-4f5e1b7771b4",
+        "chatSessionId": "sess_834345d9-6bf1-4e08-8865-bb6a717d915a",
+        "timestamp": 1795003714276
+      }
+    ],
+    "20.1 Create `hooks/useChaosControls.ts` and `components/PossessControls.tsx`, `ResetAllControl.tsx`, `ActionResult.tsx`": [
+      {
+        "executionId": "805df5ec-f07d-41ed-936a-4109da923345",
+        "chatSessionId": "sess_c6afdbfd-70a3-4bd8-b140-9e92fc3ca785",
+        "timestamp": 1795006123237
+      },
+      {
+        "executionId": "805df5ec-f07d-41ed-936a-4109da923345",
+        "chatSessionId": "sess_c6afdbfd-70a3-4bd8-b140-9e92fc3ca785",
+        "timestamp": 1795006579112
+      }
+    ],
+    "20. Possess controls": [
+      {
+        "executionId": "805df5ec-f07d-41ed-936a-4109da923345",
+        "chatSessionId": "sess_c6afdbfd-70a3-4bd8-b140-9e92fc3ca785",
+        "timestamp": 1795006579179
+      }
+    ],
+    "21.1 Create `audio/audio-engine.ts`": [
+      {
+        "executionId": "03656ab4-da72-4115-854f-8fb5bf41337d",
+        "chatSessionId": "sess_10faa5a4-9d82-45d6-adec-44c27b9b81fc",
+        "timestamp": 1795007016192
+      },
+      {
+        "executionId": "03656ab4-da72-4115-854f-8fb5bf41337d",
+        "chatSessionId": "sess_10faa5a4-9d82-45d6-adec-44c27b9b81fc",
+        "timestamp": 1795007116233
+      }
+    ],
+    "21.2 Write unit tests in `audio/audio-engine.spec.ts`": [
+      {
+        "executionId": "4e2743ab-a2ad-48cb-84c1-a1c82bc402da",
+        "chatSessionId": "sess_66a3d1ab-cf2a-479c-9483-0842c8b1ce8d",
+        "timestamp": 1795024413879
+      },
+      {
+        "executionId": "4e2743ab-a2ad-48cb-84c1-a1c82bc402da",
+        "chatSessionId": "sess_66a3d1ab-cf2a-479c-9483-0842c8b1ce8d",
+        "timestamp": 1795024465580
+      }
+    ],
+    "21.3 Create `hooks/useAudio.ts`": [
+      {
+        "executionId": "5d0036d8-5a54-4a29-8c98-6781f76c7a31",
+        "chatSessionId": "sess_ad95ca74-01c9-4bc8-88f3-3c3e796bcaed",
+        "timestamp": 1795024578657
+      },
+      {
+        "executionId": "5d0036d8-5a54-4a29-8c98-6781f76c7a31",
+        "chatSessionId": "sess_ad95ca74-01c9-4bc8-88f3-3c3e796bcaed",
+        "timestamp": 1795024659779
+      }
+    ],
+    "21.4 Create `components/SoundControls.tsx` and `components/AudioCues.tsx`": [
+      {
+        "executionId": "d3db938a-9264-4482-9c3f-b2fa62cc505f",
+        "chatSessionId": "sess_79b75599-78cc-46bd-9051-b3e5aaecec40",
+        "timestamp": 1795064218713
+      },
+      {
+        "executionId": "d3db938a-9264-4482-9c3f-b2fa62cc505f",
+        "chatSessionId": "sess_79b75599-78cc-46bd-9051-b3e5aaecec40",
+        "timestamp": 1795064938778
+      }
+    ],
+    "21. Audio engine and cues": [
+      {
+        "executionId": "d3db938a-9264-4482-9c3f-b2fa62cc505f",
+        "chatSessionId": "sess_79b75599-78cc-46bd-9051-b3e5aaecec40",
+        "timestamp": 1795064938870
+      }
     ]
   }
 }

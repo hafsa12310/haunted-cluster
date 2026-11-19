@@ -389,69 +389,69 @@ Conventions for every task:
   - Stop the server. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 1.2, 13.3, 13.8, 14.1, 14.9, 15.8, 15.13_
 
-- [ ] 16. Design tokens, fonts and global styles
-  - [ ] 16.1 Create `design/tokens.ts`, `design/tokens-css.ts` and `design/contrast.ts`
+- [x] 16. Design tokens, fonts and global styles
+  - [x] 16.1 Create `design/tokens.ts`, `design/tokens-css.ts` and `design/contrast.ts`
     - Every token from design.md once, with a light and a dark value, covering the five Room statuses, three anomaly signals, five Audio_Layer cues plus silence and lost contact, `focus` and `focus-inverse`, and decorative scene tokens. `tokensToCss()` emits `:root` plus `@media (prefers-color-scheme: dark)`. `contrastRatio()` implements the WCAG formula.
     - _Requirements: 11.4, 11.5, 12.2, 12.5, 12.6_
 
-  - [ ] 16.2 Write tests in `design/tokens.spec.ts`
+  - [x] 16.2 Write tests in `design/tokens.spec.ts`
     - Contrast of every text token against its background in both themes for every Room_Status is at least 4.5; `focus` against each non-`down` background and `focus-inverse` against `room-down-bg` at least 3 in both themes; every token has a light and a dark value; `tokensToCss()` contains both blocks.
     - _Requirements: 11.6, 11.7, 12.5, 12.7, 12.8_
 
-  - [ ] 16.3 Add fonts, `app/layout.tsx` and `app/globals.css`
+  - [x] 16.3 Add fonts, `app/layout.tsx` and `app/globals.css`
     - Commit Creepster (heading) and Inter (body) `woff2` files with the SIL OFL licence text in `app/fonts/` and load them with `next/font/local` (`display: 'swap'`, fallback stacks ending in `serif` and `sans-serif`). Inject `tokensToCss()` as a `<style>`. `globals.css` holds layout rules only (no colour literals), `:focus-visible` using the `--focus` token, and `@media (prefers-reduced-motion: reduce)` rules that disable animation and transition. Set `<html lang>`.
     - _Requirements: 2.11, 11.7, 12.3, 12.4, 12.10_
 
-- [ ] 17. Hooks
-  - [ ] 17.1 Create `hooks/useDeadlineClock.ts`, `useReducedMotion.ts`, `usePageVisible.ts`
+- [x] 17. Hooks
+  - [x] 17.1 Create `hooks/useDeadlineClock.ts`, `useReducedMotion.ts`, `usePageVisible.ts`
     - `useDeadlineClock(deadlines)` sets one timeout for the nearest future deadline (cooldown end, result expiry, rate-limit end, silence end) and a 1 s interval only while a known-wait countdown or an open incident is visible. `useReducedMotion` reads `matchMedia`; `usePageVisible` reads `document.visibilityState`.
     - _Requirements: 2.11, 4.8, 6.19, 7.5, 10.4, 10.5_
 
-  - [ ] 17.2 Create `hooks/useClusterStore.ts`
+  - [x] 17.2 Create `hooks/useClusterStore.ts`
     - Wires `createEngineConnection`, one `fetchSnapshot` at load, `validate` parsers, `clusterReducer` and the ghost list (`buildGhostMessage` then `ghostReducer`, kept outside `ClusterState`). Dispatches `atMs` and `pageVisible` from the hook. `console.warn` for dropped payloads at most once per event name per second. Unsubscribes on unmount.
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.9, 1.10, 1.11, 5.1, 5.15_
 
-- [ ] 18. Haunted scene, Rooms and badges
-  - [ ] 18.1 Create `components/HouseScene.tsx` and `components/RoomFacade.tsx`
+- [x] 18. Haunted scene, Rooms and badges
+  - [x] 18.1 Create `components/HouseScene.tsx` and `components/RoomFacade.tsx`
     - Inline SVG scene (`scene-sky`, `scene-roof` with chimney, `scene-wall` pattern, `scene-fog`, `scene-ground`, decorative `scene-bats` shown when `--flicker` > 0.5), atmosphere applied as `--darkness`, `--flicker`, `--fog`. `RoomFacade` draws a distinct window per status (lit, cracked, boarded, dark with crossed frame and no animation, fogged with a dotted pattern and "?"). All fills use `var(--token)`. Under reduced motion fog, bats and flicker are static.
     - _Requirements: 2.3, 2.4, 2.5, 2.6, 2.10, 2.11, 12.1, 12.9, 12.10_
 
-  - [ ] 18.2 Create `components/RoomView.tsx`, `AnomalyBadge.tsx`, `ForecastBadge.tsx`, `ChaosMark.tsx`
+  - [x] 18.2 Create `components/RoomView.tsx`, `AnomalyBadge.tsx`, `ForecastBadge.tsx`, `ChaosMark.tsx`
     - One Room: service name, status as visible text, score, latency, error rate, RSS and request rate (dashes for missing), `data-status` and `data-dark` attributes, anomaly badges with signal, value and method and an `aria-label`, forecast badge with the countdown text and `aria-label`, chaos mark naming the action for `CHAOS_MARK_VISIBLE_MS`, highlight for a suspected root, whispers and screams cue marks. Room grid uses `--room-count` and the `minmax(max(220px, calc(100% / var(--room-count) - 1px)), 1fr)` rule with `min-width: 0` and `overflow-wrap: anywhere`.
     - _Requirements: 2.1, 2.4, 2.5, 2.6, 2.7, 3.1, 3.5, 3.7, 3.8, 3.12, 4.17, 7.2, 7.3, 8.13, 11.3, 11.9_
 
-  - [ ] 18.3 Create `components/ConnectionBanner.tsx` and `BlindNotice.tsx`
+  - [x] 18.3 Create `components/ConnectionBanner.tsx` and `BlindNotice.tsx`
     - "lost contact" banner shown while `lost_contact`; "the ghost cannot see" notice for a blind snapshot; "waiting for the first poll" message with zero Rooms.
     - _Requirements: 1.7, 2.8, 2.9_
 
-- [ ] 19. Incident panel and ghost area
-  - [ ] 19.1 Create `components/IncidentPanel.tsx` and `IncidentRow.tsx`
+- [x] 19. Incident panel and ghost area
+  - [x] 19.1 Create `components/IncidentPanel.tsx` and `IncidentRow.tsx`
     - Renders `selectIncidentRows`: "suspected root" label, affected services with kinds, incident kinds, status, duration (updated at least once per second while open, `durationMs / 1000` to one decimal with "s" when resolved), recurrence, similar incident with percentage, restart caveat text "attribution may be wrong after a restart", related chaos line, "no incidents" message, a "possibly out of date" marker while lost contact.
     - _Requirements: 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 4.15, 4.16_
 
-  - [ ] 19.2 Create `components/GhostArea.tsx`
+  - [x] 19.2 Create `components/GhostArea.tsx`
     - Newest-first list in a region with `aria-live="polite"`, reading from one message list so a later narrator can append with `source: 'narrator'` without a layout change.
     - _Requirements: 5.1, 5.12, 5.13_
 
-- [ ] 20. Possess controls
-  - [ ] 20.1 Create `hooks/useChaosControls.ts` and `components/PossessControls.tsx`, `ResetAllControl.tsx`, `ActionResult.tsx`
+- [x] 20. Possess controls
+  - [x] 20.1 Create `hooks/useChaosControls.ts` and `components/PossessControls.tsx`, `ResetAllControl.tsx`, `ActionResult.tsx`
     - Five native buttons per Room with visible text (latency, errors, memory leak, crash, reset) and a "Reset all" control; wired to `sendChaos`, `sendResetAll`, `chaosUiReducer` and `useDeadlineClock`. In-progress indicator, result region with a polite live region for `RESULT_VISIBLE_MS`, friendly "the ghost needs rest" message with the remaining seconds when known, per-service reset-all results from the latest snapshot, all buttons disabled unless `connected`. Controls inside a `down` Room use `focus-inverse`. No retry on 429.
     - _Requirements: 1.8, 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, 8.12, 8.14, 8.15, 8.16, 8.17, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.7, 11.8_
 
-- [ ] 21. Audio engine and cues
-  - [ ] 21.1 Create `audio/audio-engine.ts`
+- [x] 21. Audio engine and cues
+  - [x] 21.1 Create `audio/audio-engine.ts`
     - The only file that imports `tone`, via `import('tone')` inside `start()` (so nothing loads before the gesture). Layer graph (ambient, whispers, screams, heartbeat loop, lost-contact tone) through per-layer gains, a master gain and a limiter. Every gain change is `rampTo` with at least 0.1 s (`AUDIO_RAMP_MS`); `setMuted` ramps master gain; `apply(output)` keeps levels consistent while hidden and ignores `silence` while the page is hidden; `dispose()`.
     - _Requirements: 6.1, 6.2, 6.4, 6.16, 6.17, 6.18, 6.19_
 
-  - [ ] 21.2 Write unit tests in `audio/audio-engine.spec.ts`
+  - [x] 21.2 Write unit tests in `audio/audio-engine.spec.ts`
     - With a fake Tone module: zero loads and zero contexts before `start()`; `start()` builds the graph; every recorded gain change is a ramp of at least 0.1 s; mute ramps to 0 within 0.3 s and back; a rejecting `start()` surfaces an error and allows retry; `silence` ignored while hidden.
     - _Requirements: 6.1, 6.2, 6.4, 6.17, 6.18, 6.19_
 
-  - [ ] 21.3 Create `hooks/useAudio.ts`
+  - [x] 21.3 Create `hooks/useAudio.ts`
     - Holds the engine, enabled, muted and unavailable state; `start` runs only from the "enable sound" click handler; re-applies the current mapping on `visibilitychange` to visible.
     - _Requirements: 6.1, 6.2, 6.4, 6.18, 6.19_
 
-  - [ ] 21.4 Create `components/SoundControls.tsx` and `components/AudioCues.tsx`
+  - [x] 21.4 Create `components/SoundControls.tsx` and `components/AudioCues.tsx`
     - "enable sound" button with a "sound off" text indicator, Mute button (`aria-pressed`, Enter and Space), muted indicator as text, "sound unavailable" text with retry. `AudioCues` renders `deriveCues(output)` (ambient intensity quantised to 0.05, whispers and screams on their Rooms, heartbeat pulse at `bpm` or a static dot with bpm text under reduced motion, silence cue, lost-contact cue, a single "sound data unavailable" indicator otherwise); cues render whether sound is off, enabled or muted.
     - _Requirements: 6.3, 6.4, 6.5, 6.18, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.8, 7.9, 11.7, 11.8_
 

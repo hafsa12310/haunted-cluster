@@ -5,6 +5,7 @@ import type {
   AnomalyReading,
   ChaosEvent,
   ClusterSnapshot,
+  ForecastClearReason,
   Incident,
   MemoryForecast,
   MonitoredSignal,
@@ -42,7 +43,7 @@ export type ClusterAction =
   | { type: 'anomaly:detected'; reading: AnomalyReading }
   | { type: 'anomaly:cleared'; service: ServiceName; signal: MonitoredSignal }
   | { type: 'forecast:warning'; forecast: MemoryForecast }
-  | { type: 'forecast:cleared'; service: ServiceName };
+  | { type: 'forecast:cleared'; service: ServiceName; reason?: ForecastClearReason };
 
 export const initialClusterState: ClusterState = {
   connection: INITIAL_CONNECTION,

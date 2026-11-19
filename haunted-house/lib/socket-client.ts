@@ -31,6 +31,8 @@ export interface ConnectionSink {
   now?: () => number;
   /** Whether the page is visible. Defaults to true when there is no document. */
   pageVisible?: () => boolean;
+  /** Called with the event name when a payload fails validation. Defaults to one console.warn. */
+  onInvalid?: (event: string) => void;
 }
 
 export const SOCKET_OPTIONS = {
@@ -93,6 +95,7 @@ const EVENT_HANDLERS: Record<keyof ServerToClientEvents, EventHandler> = {
   'forecast:cleared': eventHandler(parseForecastCleared, (p) => ({
     type: 'forecast:cleared',
     service: p.service,
+    reason: p.reason,
   })),
 };
 
@@ -112,6 +115,8 @@ export function createEngineConnection(url: string, factory: SocketFactory, sink
     dispatch: (action) => sink.dispatch(action),
     now: sink.now ?? Date.now,
     pageVisible: sink.pageVisible ?? defaultPageVisible,
+    onInvalid:
+      sink.onInvalid ?? ((event) => console.warn(`haunted-house: ignored invalid "${event}" payload`)),
   };
   const socket = factory(url);
   const registered: [string, (...args: unknown[]) => void][] = [];
@@ -129,7 +134,7 @@ export function createEngineConnection(url: string, factory: SocketFactory, sink
     const handle = EVENT_HANDLERS[name];
     add(name, (payload: unknown) => {
       if (!handle(payload, resolved)) {
-        console.warn(`haunted-house: ignored invalid "${name}" payload`);
+        resolved.onInvalid(name);
       }
     });
   }
