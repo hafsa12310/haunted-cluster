@@ -455,29 +455,29 @@ Conventions for every task:
     - "enable sound" button with a "sound off" text indicator, Mute button (`aria-pressed`, Enter and Space), muted indicator as text, "sound unavailable" text with retry. `AudioCues` renders `deriveCues(output)` (ambient intensity quantised to 0.05, whispers and screams on their Rooms, heartbeat pulse at `bpm` or a static dot with bpm text under reduced motion, silence cue, lost-contact cue, a single "sound data unavailable" indicator otherwise); cues render whether sound is off, enabled or muted.
     - _Requirements: 6.3, 6.4, 6.5, 6.18, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.8, 7.9, 11.7, 11.8_
 
-- [ ] 22. Page assembly
-  - [ ] 22.1 Create `components/HauntedHouse.tsx`
+- [x] 22. Page assembly
+  - [x] 22.1 Create `components/HauntedHouse.tsx`
     - Client root with injectable `engineUrl`, `socketFactory`, `fetchImpl` and clock. Calls `mapAudio` once in a `useMemo` and passes the same object to `useAudio` and `deriveCues` (one source for sound and picture). Renders banner, scene, Rooms, incident panel, ghost area, sound controls, reset-all.
     - _Requirements: 1.3, 7.6, 7.7, 11.2, 11.3_
 
-  - [ ] 22.2 Update `app/page.tsx` and create `app/api/health/route.ts`
+  - [x] 22.2 Update `app/page.tsx` and create `app/api/health/route.ts`
     - Page renders `<HauntedHouse engineUrl={ENGINE_URL} />`. `GET /api/health` answers 200 with `{ "status": "ok", "service": "haunted-house" }` without contacting the Engine. Test (`@jest-environment node`): the handler returns that body with no network access.
     - _Requirements: 14.1, 14.5_
 
-  - [ ] 22.3 Finish responsive layout in `app/globals.css`
+  - [x] 22.3 Finish responsive layout in `app/globals.css`
     - Single column below 768 px, side-by-side Rooms from 768 px that wrap in service-chain order, incident panel and ghost area beside the scene above 1200 px and under it below, no horizontal scrolling from 320 px to 1920 px, wrapping button groups, no fixed text widths.
     - _Requirements: 11.1, 11.2, 11.3, 11.9, 11.10, 12.4, 12.11_
 
-- [ ] 23. UI tests
-  - [ ] 23.1 Write the full-page test `components/HauntedHouse.spec.tsx`
+- [x] 23. UI tests
+  - [x] 23.1 Write the full-page test `components/HauntedHouse.spec.tsx`
     - Render with a fake emitter socket and fake `fetch`: (a) a snapshot with three services and exactly one `down` shows that Room `data-dark="true"` and the others `data-dark="false"`; (b) a blind snapshot shows every Room `data-status="unknown"` and the "the ghost cannot see" notice; no snapshot shows "waiting for the first poll" and zero Rooms.
     - _Requirements: 2.5, 2.8, 2.9, 15.7_
 
-  - [ ] 23.2 Write component tests for the remaining behaviour
+  - [x] 23.2 Write component tests for the remaining behaviour
     - In `components/*.spec.tsx`: lost contact shows the banner, disables every button, shows only the lost-contact cue, and reconnect clears the banner and keeps recent incidents; incident rows show the caveat and "suspected root"; the ghost area is `aria-live="polite"`; each Room has five labelled buttons; a 429 disables every button and counts down, then re-enables; the "enable sound" control is the only thing that starts audio (fake Tone loaded 0 times before the click); every control has a non-empty accessible name and is keyboard operable.
     - _Requirements: 1.6, 1.7, 1.8, 4.12, 4.13, 4.15, 5.12, 6.1, 6.3, 8.1, 8.16, 8.17, 10.3, 10.5, 11.7, 11.8_
 
-- [ ] 24. Checkpoint C - UI: tests green and real boot
+- [x] 24. Checkpoint C - UI: tests green and real boot
   - In `haunted-house/` run `npm run typecheck` and `npm test`; both exit 0.
   - Build and start: `NEXT_PUBLIC_ENGINE_URL=http://localhost:4000 npm run build`, then `NEXT_PUBLIC_ENGINE_URL=http://localhost:4000 npm run start` in a separate terminal.
   - `curl -fsS -m 10 http://localhost:3100/api/health` returns `{"status":"ok","service":"haunted-house"}` and `curl -fsS -m 10 -o /dev/null -w '%{http_code}\n' http://localhost:3100/` returns 200, both within 10 seconds of the server reporting ready.
@@ -485,51 +485,51 @@ Conventions for every task:
   - Stop the server. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 11.1, 14.5, 15.8, 15.13_
 
-- [ ] 25. Docker, compose and environment files
-  - [ ] 25.1 Create `haunted-house/Dockerfile`
+- [x] 25. Docker, compose and environment files
+  - [x] 25.1 Create `haunted-house/Dockerfile`
     - Two-stage build with the repo root as context (needs `shared/`): builder runs `npm ci`, copies `shared/` and `haunted-house/`, takes `ARG NEXT_PUBLIC_ENGINE_URL` (comment: fixed at build time), runs `npm run build` then `npm prune --omit=dev`; runtime image copies `.next`, `node_modules`, `package.json`, `next.config.mjs` and `lib/engine-url.mjs`, sets the same `ARG` and `ENV`, exposes 3100 and runs `npm run start` (not `standalone`, so the start-time check still runs). With no build arg the build fails at `parseEngineUrl`.
     - _Requirements: 14.1, 14.3, 14.9, 14.10_
 
-  - [ ] 25.2 Fix the root `.dockerignore`
+  - [x] 25.2 Fix the root `.dockerignore`
     - Remove the `haunted-house` line so the frontend context is not empty and add `**/.next`; keep `**/node_modules` ignored. Confirm the engine and victim-app images still build (their Dockerfiles copy only named folders).
     - _Requirements: 14.3_
 
-  - [ ] 25.3 Add the `haunted-house` service to `docker-compose.yml`
+  - [x] 25.3 Add the `haunted-house` service to `docker-compose.yml`
     - Build context `.`, `dockerfile: haunted-house/Dockerfile`, build arg `NEXT_PUBLIC_ENGINE_URL: ${NEXT_PUBLIC_ENGINE_URL:-http://localhost:4000}` with the comment that changing it requires `docker compose build haunted-house`, port `3100:3100`, `restart: unless-stopped`, `depends_on` engine with `condition: service_healthy`, healthcheck `["CMD","wget","-qO-","http://127.0.0.1:3100/api/health"]` with `interval: 10s`, `timeout: 5s`, `retries: 5` (and a `start_period`).
     - _Requirements: 14.4, 14.6, 14.13_
 
-  - [ ] 25.4 Create `haunted-house/.env.example`
+  - [x] 25.4 Create `haunted-house/.env.example`
     - `NEXT_PUBLIC_ENGINE_URL=http://localhost:4000` with the comment that it is fixed at build time (inlined into the browser bundle, rebuild to change), plus every other variable the frontend reads, each with a documented value and a one-line description.
     - _Requirements: 14.2, 14.12_
 
-  - [ ] 25.5 Extend `haunting-engine/src/config/env-files.spec.ts` for the frontend files
+  - [x] 25.5 Extend `haunting-engine/src/config/env-files.spec.ts` for the frontend files
     - Assert the `haunted-house` compose service (build arg and default, port, `depends_on`, healthcheck values 10s, 5s, 5, comments) and `haunted-house/.env.example` contents.
     - _Requirements: 14.2, 14.4, 14.12, 14.13_
 
-  - [ ] 25.6 Create `haunted-house/scripts/probe-snapshot.mjs`
+  - [x] 25.6 Create `haunted-house/scripts/probe-snapshot.mjs`
     - Connects with `socket.io-client` to the URL given as argument, exits 0 on the first `cluster:snapshot` within 30 seconds, otherwise exits non-zero with a message.
     - _Requirements: 15.10_
 
-- [ ] 26. Checkpoint D - Images build and boot
+- [x] 26. Checkpoint D - Images build and boot
   - From the repository root run `docker compose build haunted-house haunting-engine`; both exit 0, and `docker compose build haunted-house --build-arg NEXT_PUBLIC_ENGINE_URL=` (empty) fails naming `NEXT_PUBLIC_ENGINE_URL`.
   - `docker compose up -d --build --wait --wait-timeout 120` reports every service running or healthy, then `curl -fsS http://localhost:3100/api/health` returns 200. Run `docker compose down` after.
   - In `haunting-engine/` run `npm test` once more (compose and env-file specs); exit 0. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 14.3, 14.4, 14.6, 15.10, 15.13_
 
-- [ ] 27. Full-stack verification
-  - [ ] 27.1 Run the full stack and probe the Engine stream
+- [x] 27. Full-stack verification
+  - [x] 27.1 Run the full stack and probe the Engine stream
     - `docker compose up -d --build --wait --wait-timeout 120`; `curl -fsS http://localhost:3100/api/health` returns 200; `node haunted-house/scripts/probe-snapshot.mjs http://localhost:4000` exits 0 within 30 seconds. Open `http://localhost:3100`, confirm three Rooms appear, then trigger each Possess action once (latency, errors, memory leak, crash, reset, reset all) and confirm the Room, incident, ghost and cue reactions. Hit the rate limit on purpose and confirm the friendly message and countdown. Always finish with reset all.
     - _Requirements: 8.2, 10.1, 14.6, 15.10_
 
-  - [ ] 27.2 Run the dependency audit
+  - [x] 27.2 Run the dependency audit
     - In `haunted-house/` run `npm audit --omit=dev`; it must report no high or critical findings. If it does, first move to a newer 14.2.x Next patch, then to a patched version of the affected package; never silence the check.
     - _Requirements: 13.9, 15.8_
 
-  - [ ] 27.3 Manual sound check in Chrome, Firefox and Safari
+  - [x] 27.3 Manual sound check in Chrome, Firefox and Safari
     - In each browser: sound starts only after the "enable sound" click or key press (Safari must start on the first click), each Audio_Layer is heard (ambient, whispers, screams, heartbeat, and the lost-contact tone by stopping the engine), Mute silences within 300 ms and restores, and switching tabs and back plays no stale silence. Append an entry recording the browser versions to the existing `NOTES.md` at the repository root.
     - _Requirements: 6.2, 6.4, 6.19, 15.12_
 
-  - [ ] 27.4 Add the Client_Key deployment-check note
+  - [x] 27.4 Add the Client_Key deployment-check note
     - Add a "Deployment check: Client_Key" section to `README.md`, or append it as an entry to the existing `NOTES.md` at the repository root, with the three steps from design.md for `TRUST_PROXY=true` behind a Cloudflare Tunnel: a known client is limited by its own address (5 accepted then 429 with `Retry-After`); a second network is not limited at the same time; a spoofed `X-Forwarded-For` from the limited network is still 429. Include the temporary `Logger.debug` of `req.ip` and its removal, and the fallback to `TRUST_PROXY=false`. This task only writes the note; the check is run once on the live deployment, outside this plan.
     - _Requirements: 14.14_
 
@@ -538,16 +538,16 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 15.8, 15.9, 15.10, 15.12, 15.13_
 
-- [ ] 29. Docs and steering
-  - [ ] 29.1 Update `.kiro/steering/roadmap.md` and `.kiro/steering/structure.md`
+- [x] 29. Docs and steering
+  - [x] 29.1 Update `.kiro/steering/roadmap.md` and `.kiro/steering/structure.md`
     - Move `haunted-house` to Done, make `ghost-narrator` the next phase, keep the "Known open issues" entries, and change the `haunted-house/` line in structure.md from "Not started" to complete with its main folders.
     - _Requirements: 13.1_
 
-  - [ ] 29.2 Update `README.md`
+  - [x] 29.2 Update `README.md`
     - Add the frontend to the run instructions (`docker compose up`, house on port 3100, `NEXT_PUBLIC_ENGINE_URL` fixed at build time, `CORS_ORIGIN`, rate-limit variables) and the "Possess it" rate-limit behaviour.
     - _Requirements: 14.2, 14.6_
 
-  - [ ] 29.3 Append a `NOTES.md` entry (repository root)
+  - [x] 29.3 Append a `NOTES.md` entry (repository root)
     - Record what shipped, the measured results (test counts, audit result, browser versions from 27.3) and any deviations or issues found. Append this entry to the existing `NOTES.md` at the repository root.
     - _Requirements: 15.13_
 

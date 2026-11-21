@@ -234,3 +234,80 @@ describe('env files and docker-compose.yml', () => {
     });
   });
 });
+
+// Frontend files: the haunted-house compose service and haunted-house/.env.example.
+// Validates: Requirements 14.2, 14.4, 14.12, 14.13
+
+/** Returns the lines of one compose service block (after its `  name:` header). */
+function composeServiceBlock(compose: string, service: string): string[] {
+  const lines = compose.split(/\r?\n/);
+  const start = lines.findIndex((l) => l === `  ${service}:`);
+  if (start < 0) throw new Error(`service ${service} not found in docker-compose.yml`);
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^ {2}\S/.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+  return lines.slice(start + 1, end);
+}
+
+describe('frontend files (haunted-house)', () => {
+  const frontendEnvPath = join(REPO_ROOT, 'haunted-house', '.env.example');
+  const compose = readFileSync(join(REPO_ROOT, 'docker-compose.yml'), 'utf8');
+  const block = composeServiceBlock(compose, 'haunted-house');
+  const text = block.join('\n');
+
+  describe('haunted-house/.env.example', () => {
+    it('sets NEXT_PUBLIC_ENGINE_URL to the local engine URL', () => {
+      expect(parseEnvFile(frontendEnvPath)['NEXT_PUBLIC_ENGINE_URL']).toBe(
+        'http://localhost:4000',
+      );
+    });
+
+    it('documents that the value is fixed at build time and needs a rebuild', () => {
+      const comment = commentAbove(frontendEnvPath, 'NEXT_PUBLIC_ENGINE_URL');
+      expect(comment).toMatch(/fixed at build time/i);
+      expect(comment).toMatch(/rebuild/i);
+    });
+  });
+
+  describe('docker-compose.yml haunted-house service', () => {
+    it('passes NEXT_PUBLIC_ENGINE_URL as a build arg defaulting to http://localhost:4000', () => {
+      expect(text).toMatch(/^ {4}build:/m);
+      expect(text).toMatch(/^ {6}args:/m);
+      expect(text).toMatch(
+        /^ {8}NEXT_PUBLIC_ENGINE_URL: \$\{NEXT_PUBLIC_ENGINE_URL:-http:\/\/localhost:4000\}$/m,
+      );
+    });
+
+    it('comments that the build arg is fixed at build time and needs a rebuild', () => {
+      const argIdx = block.findIndex((l) => l.includes('NEXT_PUBLIC_ENGINE_URL:'));
+      const comments: string[] = [];
+      for (let i = argIdx - 1; i >= 0 && block[i].trim().startsWith('#'); i--) {
+        comments.unshift(block[i].trim());
+      }
+      const comment = comments.join(' ');
+      expect(comment).toMatch(/fixed at build time/i);
+      expect(comment).toMatch(/rebuild/i);
+    });
+
+    it('publishes port 3100:3100', () => {
+      expect(text).toMatch(/^ {4}ports:\n {6}- "3100:3100"$/m);
+    });
+
+    it('waits for a healthy haunting-engine', () => {
+      expect(text).toMatch(
+        /^ {4}depends_on:\n {6}haunting-engine:\n {8}condition: service_healthy$/m,
+      );
+    });
+
+    it('has a healthcheck with interval 10s, timeout 5s and 5 retries', () => {
+      expect(text).toMatch(/^ {4}healthcheck:/m);
+      expect(text).toMatch(/^ {6}interval: 10s$/m);
+      expect(text).toMatch(/^ {6}timeout: 5s$/m);
+      expect(text).toMatch(/^ {6}retries: 5$/m);
+    });
+  });
+});

@@ -1473,6 +1473,286 @@
         "chatSessionId": "sess_79b75599-78cc-46bd-9051-b3e5aaecec40",
         "timestamp": 1795064938870
       }
+    ],
+    "22.1 Create `components/HauntedHouse.tsx`": [
+      {
+        "executionId": "afd63f14-e4b1-403a-ab74-2c6861524edb",
+        "chatSessionId": "sess_58b7f0e7-b519-4794-9370-8753b9c4e2d4",
+        "timestamp": 1795067541123
+      },
+      {
+        "executionId": "afd63f14-e4b1-403a-ab74-2c6861524edb",
+        "chatSessionId": "sess_58b7f0e7-b519-4794-9370-8753b9c4e2d4",
+        "timestamp": 1795068507808
+      }
+    ],
+    "22.2 Update `app/page.tsx` and create `app/api/health/route.ts`": [
+      {
+        "executionId": "443e439e-5ebd-4b80-91c2-60fad632a384",
+        "chatSessionId": "sess_b92d3e2a-4285-4351-a8e6-99ba56d20505",
+        "timestamp": 1795072041531
+      },
+      {
+        "executionId": "443e439e-5ebd-4b80-91c2-60fad632a384",
+        "chatSessionId": "sess_b92d3e2a-4285-4351-a8e6-99ba56d20505",
+        "timestamp": 1795072351139
+      }
+    ],
+    "22.3 Finish responsive layout in `app/globals.css`": [
+      {
+        "executionId": "f9ee488e-49af-454f-8426-66636bbe75df",
+        "chatSessionId": "sess_b2f59b94-15bb-4e8a-8257-c758c8a6ecd1",
+        "timestamp": 1795086484996
+      },
+      {
+        "executionId": "f9ee488e-49af-454f-8426-66636bbe75df",
+        "chatSessionId": "sess_b2f59b94-15bb-4e8a-8257-c758c8a6ecd1",
+        "timestamp": 1795086534372
+      }
+    ],
+    "22. Page assembly": [
+      {
+        "executionId": "f9ee488e-49af-454f-8426-66636bbe75df",
+        "chatSessionId": "sess_b2f59b94-15bb-4e8a-8257-c758c8a6ecd1",
+        "timestamp": 1795086534448
+      }
+    ],
+    "23.1 Write the full-page test `components/HauntedHouse.spec.tsx`": [
+      {
+        "executionId": "7d82d9d0-bb73-4e82-8760-ccacf35651cd",
+        "chatSessionId": "sess_7055a646-8a35-41b0-91cd-d514f7b39255",
+        "timestamp": 1795087961280
+      },
+      {
+        "executionId": "7d82d9d0-bb73-4e82-8760-ccacf35651cd",
+        "chatSessionId": "sess_7055a646-8a35-41b0-91cd-d514f7b39255",
+        "timestamp": 1795088016533
+      }
+    ],
+    "23.2 Write component tests for the remaining behaviour": [
+      {
+        "executionId": "c1c7f081-772a-4c1e-a4cb-22b56c5f9da8",
+        "chatSessionId": "sess_f844943c-7cff-40d6-90ad-47807d65da4c",
+        "timestamp": 1795091106550
+      },
+      {
+        "executionId": "c1c7f081-772a-4c1e-a4cb-22b56c5f9da8",
+        "chatSessionId": "sess_f844943c-7cff-40d6-90ad-47807d65da4c",
+        "timestamp": 1795091249886
+      }
+    ],
+    "23. UI tests": [
+      {
+        "executionId": "c1c7f081-772a-4c1e-a4cb-22b56c5f9da8",
+        "chatSessionId": "sess_f844943c-7cff-40d6-90ad-47807d65da4c",
+        "timestamp": 1795091249943
+      }
+    ],
+    "24. Checkpoint C - UI: tests green and real boot": [
+      {
+        "executionId": "e0098d84-2f11-4861-87a1-8ea501615625",
+        "chatSessionId": "sess_cd98fffd-3ed7-4702-bef1-e04d82742bbe",
+        "timestamp": 1795091483894
+      },
+      {
+        "executionId": "e0098d84-2f11-4861-87a1-8ea501615625",
+        "chatSessionId": "sess_cd98fffd-3ed7-4702-bef1-e04d82742bbe",
+        "timestamp": 1795150054276
+      }
+    ],
+    "25.1 Create `haunted-house/Dockerfile`": [
+      {
+        "executionId": "390c7f4b-0428-4c25-be81-4d477e0b98dd",
+        "chatSessionId": "sess_3e57ada4-7cef-4088-9e01-05b80fb2247b",
+        "timestamp": 1795155902249
+      },
+      {
+        "executionId": "390c7f4b-0428-4c25-be81-4d477e0b98dd",
+        "chatSessionId": "sess_3e57ada4-7cef-4088-9e01-05b80fb2247b",
+        "timestamp": 1795156566049
+      }
+    ],
+    "25.2 Fix the root `.dockerignore`": [
+      {
+        "executionId": "0c210316-d9a1-46fd-8e60-463744878a0b",
+        "chatSessionId": "sess_e3d7cd6b-81c6-4369-be25-8bc3eaa754e1",
+        "timestamp": 1795161407171
+      },
+      {
+        "executionId": "0c210316-d9a1-46fd-8e60-463744878a0b",
+        "chatSessionId": "sess_e3d7cd6b-81c6-4369-be25-8bc3eaa754e1",
+        "timestamp": 1795161429879
+      }
+    ],
+    "25.3 Add the `haunted-house` service to `docker-compose.yml`": [
+      {
+        "executionId": "330629f3-7a19-45e4-97b4-67c6d772bdae",
+        "chatSessionId": "sess_de852f00-a36d-4c11-b845-d0e430e7d77c",
+        "timestamp": 1795161486924
+      },
+      {
+        "executionId": "330629f3-7a19-45e4-97b4-67c6d772bdae",
+        "chatSessionId": "sess_de852f00-a36d-4c11-b845-d0e430e7d77c",
+        "timestamp": 1795161516694
+      }
+    ],
+    "25.4 Create `haunted-house/.env.example`": [
+      {
+        "executionId": "6ae772fc-b2e8-430b-b87d-ea56cd2b852f",
+        "chatSessionId": "sess_8ca69473-ecfe-4417-a755-774e8e597b30",
+        "timestamp": 1795161654675
+      },
+      {
+        "executionId": "6ae772fc-b2e8-430b-b87d-ea56cd2b852f",
+        "chatSessionId": "sess_8ca69473-ecfe-4417-a755-774e8e597b30",
+        "timestamp": 1795161685123
+      }
+    ],
+    "25.5 Extend `haunting-engine/src/config/env-files.spec.ts` for the frontend files": [
+      {
+        "executionId": "1f0540d5-2b6b-4060-9b0a-c54af2596327",
+        "chatSessionId": "sess_2d4a41ba-2af3-47b5-9a40-8c79798e731d",
+        "timestamp": 1795161730216
+      },
+      {
+        "executionId": "1f0540d5-2b6b-4060-9b0a-c54af2596327",
+        "chatSessionId": "sess_2d4a41ba-2af3-47b5-9a40-8c79798e731d",
+        "timestamp": 1795161760248
+      }
+    ],
+    "25.6 Create `haunted-house/scripts/probe-snapshot.mjs`": [
+      {
+        "executionId": "0f0c9cac-4ace-4adc-981d-28d1fe9c9020",
+        "chatSessionId": "sess_9d20969a-d545-4e3f-8c33-4d1a0e55706d",
+        "timestamp": 1795170550191
+      },
+      {
+        "executionId": "0f0c9cac-4ace-4adc-981d-28d1fe9c9020",
+        "chatSessionId": "sess_9d20969a-d545-4e3f-8c33-4d1a0e55706d",
+        "timestamp": 1795170600398
+      }
+    ],
+    "25. Docker, compose and environment files": [
+      {
+        "executionId": "0f0c9cac-4ace-4adc-981d-28d1fe9c9020",
+        "chatSessionId": "sess_9d20969a-d545-4e3f-8c33-4d1a0e55706d",
+        "timestamp": 1795170600444
+      }
+    ],
+    "26. Checkpoint D - Images build and boot": [
+      {
+        "executionId": "0d408ca1-af0f-495c-b70c-b36ceee17df8",
+        "chatSessionId": "sess_5d147d23-6295-481b-ace2-a3ac6753f52f",
+        "timestamp": 1795170636171
+      },
+      {
+        "executionId": "0d408ca1-af0f-495c-b70c-b36ceee17df8",
+        "chatSessionId": "sess_5d147d23-6295-481b-ace2-a3ac6753f52f",
+        "timestamp": 1795170758954
+      }
+    ],
+    "27.1 Run the full stack and probe the Engine stream": [
+      {
+        "executionId": "838882b1-2070-4a69-95d4-af0f3dbd9430",
+        "chatSessionId": "sess_fceaf40f-8d3f-456e-993b-6305cf059708",
+        "timestamp": 1795171010515
+      },
+      {
+        "executionId": "838882b1-2070-4a69-95d4-af0f3dbd9430",
+        "chatSessionId": "sess_fceaf40f-8d3f-456e-993b-6305cf059708",
+        "timestamp": 1795171534108
+      }
+    ],
+    "27.2 Run the dependency audit": [
+      {
+        "executionId": "eb432370-a2a4-4c46-aaff-880c1998a55c",
+        "chatSessionId": "sess_5a1d0b14-1092-4dbe-925a-6ce2b2457ea9",
+        "timestamp": 1795172177288
+      },
+      {
+        "executionId": "eb432370-a2a4-4c46-aaff-880c1998a55c",
+        "chatSessionId": "sess_5a1d0b14-1092-4dbe-925a-6ce2b2457ea9",
+        "timestamp": 1795176566134
+      }
+    ],
+    "27.4 Add the Client_Key deployment-check note": [
+      {
+        "executionId": "12a00661-dca1-46ab-a647-12585cba402e",
+        "chatSessionId": "sess_94686e09-927f-435b-8a0e-2de319f6fdd3",
+        "timestamp": 1795248734123
+      },
+      {
+        "executionId": "9e56a534-7d62-4993-9882-64d29801742f",
+        "chatSessionId": "sess_721a5a89-d530-4da5-ac80-56440f052f24",
+        "timestamp": 1795251927642
+      },
+      {
+        "executionId": "9e56a534-7d62-4993-9882-64d29801742f",
+        "chatSessionId": "sess_721a5a89-d530-4da5-ac80-56440f052f24",
+        "timestamp": 1795251946447
+      }
+    ],
+    "27. Full-stack verification": [
+      {
+        "executionId": "9e56a534-7d62-4993-9882-64d29801742f",
+        "chatSessionId": "sess_721a5a89-d530-4da5-ac80-56440f052f24",
+        "timestamp": 1795251946531
+      }
+    ],
+    "28. Checkpoint E - Full verification complete": [
+      {
+        "executionId": "01250ff4-eb68-4c32-b153-0d588244792d",
+        "chatSessionId": "sess_4b20c86d-438c-40ff-9776-260d4de7f37a",
+        "timestamp": 1795275351605
+      },
+      {
+        "executionId": "f292099f-087e-42f2-a8ed-79214353ba2f",
+        "chatSessionId": "sess_e39138c2-a771-4b09-bd5b-a323aa8d1feb",
+        "timestamp": 1795275544002
+      }
+    ],
+    "29.1 Update `.kiro/steering/roadmap.md` and `.kiro/steering/structure.md`": [
+      {
+        "executionId": "f292099f-087e-42f2-a8ed-79214353ba2f",
+        "chatSessionId": "sess_e39138c2-a771-4b09-bd5b-a323aa8d1feb",
+        "timestamp": 1795275544069
+      },
+      {
+        "executionId": "f292099f-087e-42f2-a8ed-79214353ba2f",
+        "chatSessionId": "sess_e39138c2-a771-4b09-bd5b-a323aa8d1feb",
+        "timestamp": 1795275576475
+      }
+    ],
+    "29.2 Update `README.md`": [
+      {
+        "executionId": "fba9634a-d9e4-4148-90bf-6cd57b1e48ea",
+        "chatSessionId": "sess_be4bd749-2c41-47dc-ba85-da6dc7e575ea",
+        "timestamp": 1795275601734
+      },
+      {
+        "executionId": "fba9634a-d9e4-4148-90bf-6cd57b1e48ea",
+        "chatSessionId": "sess_be4bd749-2c41-47dc-ba85-da6dc7e575ea",
+        "timestamp": 1795275629587
+      }
+    ],
+    "29.3 Append a `NOTES.md` entry (repository root)": [
+      {
+        "executionId": "8bf9baa4-e174-4271-8a80-5873e8e0da99",
+        "chatSessionId": "sess_a26d14a1-f6fe-492c-868e-7a72c76642d7",
+        "timestamp": 1795275719507
+      },
+      {
+        "executionId": "8bf9baa4-e174-4271-8a80-5873e8e0da99",
+        "chatSessionId": "sess_a26d14a1-f6fe-492c-868e-7a72c76642d7",
+        "timestamp": 1795275770688
+      }
+    ],
+    "29. Docs and steering": [
+      {
+        "executionId": "8bf9baa4-e174-4271-8a80-5873e8e0da99",
+        "chatSessionId": "sess_a26d14a1-f6fe-492c-868e-7a72c76642d7",
+        "timestamp": 1795275770757
+      }
     ]
   }
 }

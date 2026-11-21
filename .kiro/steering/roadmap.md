@@ -16,21 +16,24 @@ inclusion: always
   the 10 s minimum (`INTEGRATION_MIN_LEAD_SECONDS`). Payments is now genuinely
   OOM-killed in compose via `mem_limit` = `memswap_limit`.
 
-## Next phase: `haunted-house` (Next.js frontend)
-- No spec exists yet. Create `.kiro/specs/haunted-house/` with
+- `haunted-house` spec: all tasks complete (`.kiro/specs/haunted-house/tasks.md`).
+  Next.js frontend with one room per service, a generative soundscape mapped to real
+  metrics, chaos triggers in the UI and display of the ghost's messages. It consumes the
+  engine's Socket.IO events using types from `shared/`, and calls only the engine's
+  chaos proxy.
+- Engine chaos-proxy per-client sliding-window rate limit: `CHAOS_RATE_LIMIT_MAX` requests
+  per `CHAOS_RATE_LIMIT_WINDOW_SECONDS`, client address from `X-Forwarded-For` only when
+  `TRUST_PROXY=true`, and `CORS_ORIGIN` exposing the `Retry-After` header to the browser.
+
+## Next phase: `ghost-narrator`
+- No spec exists yet. Create `.kiro/specs/ghost-narrator/` with
   requirements → design → tasks, and get each reviewed before writing code.
-- Scope: one room per service, a generative soundscape mapped to real metrics, chaos
-  triggers in the UI, and display of the ghost's messages. Also add a per-client rate limit on the haunting-engine chaos proxy (for example @nestjs/throttler) because the chaos buttons will be public once deployed.
-- Consumes the engine's Socket.IO events; import event types from `shared/`, never
-  redefine them. This includes the engine-intelligence events and snapshot fields.
-- Chaos triggers call the haunting-engine's chaos proxy only, never the victim-app's
-  `/chaos/*` endpoints directly.
+- Scope: server-side LLM explanations of incidents, grounded in actual metric data, with
+  caching, rate limiting and a fallback message when the API is unavailable.
+- API keys never reach the browser; LLM calls run server-side only.
 
 ## Later phases (in order)
-1. `ghost-narrator`: server-side LLM explanations of incidents, with caching, rate
-   limiting and a fallback message when the API is unavailable. API keys never reach
-   the browser.
-2. Deployment, demo video, write-up.
+1. Deployment, demo video, write-up.
 
 ## Known open issues to keep in mind
 - After a fast payments restart, failed requests stay in the 15s rate window, so the

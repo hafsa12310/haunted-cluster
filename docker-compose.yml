@@ -148,3 +148,25 @@ services:
     depends_on:
       prometheus:
         condition: service_healthy
+
+  haunted-house:
+    build:
+      context: .
+      dockerfile: haunted-house/Dockerfile
+      args:
+        # Fixed at build time (inlined into the browser bundle). Changing it means
+        # rebuilding this image: docker compose build haunted-house
+        NEXT_PUBLIC_ENGINE_URL: ${NEXT_PUBLIC_ENGINE_URL:-http://localhost:4000}
+    ports:
+      - "3100:3100"
+    restart: unless-stopped
+    depends_on:
+      haunting-engine:
+        condition: service_healthy
+    healthcheck:
+      # 127.0.0.1, not localhost: Alpine may resolve localhost to ::1 while Next listens on 0.0.0.0.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3100/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s

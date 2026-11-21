@@ -21,7 +21,16 @@
     - `test-support.ts` — test-only Poll-sequence generators and `deepFreeze`; never imported by production code
   - `test/` — integration tests against the running stack
 - `shared/` — types-only package (`@haunted-cluster/shared`): interfaces and types, no runtime code. Includes the engine-intelligence types (`intelligence.ts`): anomalies, forecasts, similar incidents and their events.
-- `haunted-house/` — Next.js frontend (visuals, audio, chaos triggers, and display of the ghost's messages). Not started. The ghost narrator's LLM calls run server-side, never in the browser.
+- `haunted-house/` — Next.js frontend (visuals, audio, chaos triggers, and display of the ghost's messages). Complete. The ghost narrator's LLM calls run server-side, never in the browser.
+  - `app/` — App Router: layout, page, globals.css, fonts, `api/health` route
+  - `components/` — React components (rooms, house scene, ghost area, chaos controls, banners, audio cues)
+  - `audio/` — Tone.js audio engine and the pure metric-to-sound mapping
+  - `state/` — cluster state reducer, selectors, validation, formatting, atmosphere, chaos UI and ghost message logic
+  - `lib/` — engine URL and env handling, Socket.IO client, engine API and chaos clients, constants
+  - `hooks/` — React hooks (cluster store, audio, chaos controls, deadline clock, page visibility, reduced motion)
+  - `design/` — design tokens and contrast checks
+  - `scripts/` — build and check scripts (shared dist check, structure check, snapshot probe, clean)
+  - `Dockerfile` — container image used by compose
 - `prometheus/prometheus.yml` and `docker-compose.yml` — at the repository root; compose starts the whole stack
 
 ## NestJS conventions
