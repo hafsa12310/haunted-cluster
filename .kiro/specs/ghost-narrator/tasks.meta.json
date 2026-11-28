@@ -1,0 +1,568 @@
+{
+  "pbtResults": {
+    "4.9 Write property test for number provenance": {
+      "status": "passed",
+      "lastRunTimestamp": 1795680176915
+    },
+    "4.10 Write property test for validator purity": {
+      "status": "passed",
+      "lastRunTimestamp": 1795694060981
+    },
+    "4.11 Write property test for certainty phrases": {
+      "status": "passed",
+      "lastRunTimestamp": 1795694125655
+    },
+    "4.12 Write property test for the hedge word in the same sentence": {
+      "status": "passed",
+      "lastRunTimestamp": 1795694185964
+    },
+    "4.13 Write property test for cache reuse and stale facts": {
+      "status": "passed",
+      "lastRunTimestamp": 1795801594629
+    },
+    "4.14 Write property test for cache size and LRU eviction": {
+      "status": "passed",
+      "lastRunTimestamp": 1795801697211
+    },
+    "4.15 Write property test for expiry": {
+      "status": "passed",
+      "lastRunTimestamp": 1795802122919
+    },
+    "4.16 Write property test for the call-limit invariant": {
+      "status": "passed",
+      "lastRunTimestamp": 1795804123102
+    },
+    "6.3 Write property test for the key staying in the Authorization header": {
+      "status": "passed",
+      "lastRunTimestamp": 1795851602614
+    },
+    "6.7 Write property tests for the service and the payload id": {
+      "status": "passed",
+      "lastRunTimestamp": 1795890019470
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `shared/src/narration.ts` and extend `ServerToClientEvents`": [
+      {
+        "executionId": "6f7d927d-dd33-48ee-b297-239bf8d1332e",
+        "chatSessionId": "sess_ad204d72-1618-4265-b3ee-0dadba70b0d0",
+        "timestamp": 1795591340433
+      },
+      {
+        "executionId": "6f7d927d-dd33-48ee-b297-239bf8d1332e",
+        "chatSessionId": "sess_ad204d72-1618-4265-b3ee-0dadba70b0d0",
+        "timestamp": 1795591371242
+      }
+    ],
+    "1.2 Rebuild `shared/dist` and confirm both consumers still compile": [
+      {
+        "executionId": "2526f99d-e40e-43bf-9cde-78d746ac805a",
+        "chatSessionId": "sess_3fbe1800-9e47-4cc7-a637-f6e75a22109f",
+        "timestamp": 1795592539299
+      },
+      {
+        "executionId": "2526f99d-e40e-43bf-9cde-78d746ac805a",
+        "chatSessionId": "sess_3fbe1800-9e47-4cc7-a637-f6e75a22109f",
+        "timestamp": 1795592590912
+      }
+    ],
+    "1. Add the shared narration types and rebuild `shared/dist`": [
+      {
+        "executionId": "2526f99d-e40e-43bf-9cde-78d746ac805a",
+        "chatSessionId": "sess_3fbe1800-9e47-4cc7-a637-f6e75a22109f",
+        "timestamp": 1795592590967
+      }
+    ],
+    "2.1 Add `NarratorConfig` and read it in `loadEngineConfig`": [
+      {
+        "executionId": "387d240a-0dda-4b53-a4a6-7b5b67633c0a",
+        "chatSessionId": "sess_fa8b9a93-c0e5-4ab2-bcff-728ec3273978",
+        "timestamp": 1795594047449
+      },
+      {
+        "executionId": "387d240a-0dda-4b53-a4a6-7b5b67633c0a",
+        "chatSessionId": "sess_fa8b9a93-c0e5-4ab2-bcff-728ec3273978",
+        "timestamp": 1795594122133
+      }
+    ],
+    "2.2 Extend `haunting-engine/src/config/engine-config.spec.ts`": [
+      {
+        "executionId": "ff6114ac-2435-40e8-ade4-2578f21e3318",
+        "chatSessionId": "sess_c51e6070-3d2b-48b0-81da-3095f6f262df",
+        "timestamp": 1795595915611
+      },
+      {
+        "executionId": "ff6114ac-2435-40e8-ade4-2578f21e3318",
+        "chatSessionId": "sess_c51e6070-3d2b-48b0-81da-3095f6f262df",
+        "timestamp": 1795595992446
+      }
+    ],
+    "2.3 Update `.env.example` and `docker-compose.yml`": [
+      {
+        "executionId": "6a972332-5f57-40a2-a50b-0e0d398e34b5",
+        "chatSessionId": "sess_4df9e92e-f3f8-4256-846d-12e3ef82b7fb",
+        "timestamp": 1795599718303
+      },
+      {
+        "executionId": "6a972332-5f57-40a2-a50b-0e0d398e34b5",
+        "chatSessionId": "sess_4df9e92e-f3f8-4256-846d-12e3ef82b7fb",
+        "timestamp": 1795599748147
+      }
+    ],
+    "2.4 Add `prom-client` to `haunting-engine/package.json`": [
+      {
+        "executionId": "a8f0c3a1-573c-40fb-ae2f-750f0efe1a88",
+        "chatSessionId": "sess_baf60852-b9c0-465b-a268-9e80364ce9dc",
+        "timestamp": 1795599757703
+      },
+      {
+        "executionId": "a8f0c3a1-573c-40fb-ae2f-750f0efe1a88",
+        "chatSessionId": "sess_baf60852-b9c0-465b-a268-9e80364ce9dc",
+        "timestamp": 1795599798020
+      }
+    ],
+    "2. Add narrator configuration, env files and compose settings": [
+      {
+        "executionId": "a8f0c3a1-573c-40fb-ae2f-750f0efe1a88",
+        "chatSessionId": "sess_baf60852-b9c0-465b-a268-9e80364ce9dc",
+        "timestamp": 1795599798193
+      }
+    ],
+    "3.1 Run the engine unit tests and build": [
+      {
+        "executionId": "011fa855-51df-4a49-9d47-62e87329060e",
+        "chatSessionId": "sess_69a77e71-54f8-4cf7-935a-f6cb620cf1f6",
+        "timestamp": 1795672337325
+      },
+      {
+        "executionId": "011fa855-51df-4a49-9d47-62e87329060e",
+        "chatSessionId": "sess_69a77e71-54f8-4cf7-935a-f6cb620cf1f6",
+        "timestamp": 1795672377417
+      }
+    ],
+    "3.2 Real boot with `NARRATOR_API_KEY` unset": [
+      {
+        "executionId": "2ee9e427-a171-4fb8-a9ef-96b84ab2fc76",
+        "chatSessionId": "sess_3ef38ed2-96be-44ff-83a6-872213464b19",
+        "timestamp": 1795673154861
+      },
+      {
+        "executionId": "2ee9e427-a171-4fb8-a9ef-96b84ab2fc76",
+        "chatSessionId": "sess_3ef38ed2-96be-44ff-83a6-872213464b19",
+        "timestamp": 1795673304930
+      }
+    ],
+    "3. Checkpoint A - Config: tests green and real boot": [
+      {
+        "executionId": "2ee9e427-a171-4fb8-a9ef-96b84ab2fc76",
+        "chatSessionId": "sess_3ef38ed2-96be-44ff-83a6-872213464b19",
+        "timestamp": 1795673304963
+      }
+    ],
+    "4.1 Create `narrator.types.ts` and a test-only `test-support.ts`": [
+      {
+        "executionId": "76627401-f833-4d51-a00c-e9c4c160dc00",
+        "chatSessionId": "sess_439e59d4-38b9-4931-beb7-9da3c29721d9",
+        "timestamp": 1795673319465
+      },
+      {
+        "executionId": "76627401-f833-4d51-a00c-e9c4c160dc00",
+        "chatSessionId": "sess_439e59d4-38b9-4931-beb7-9da3c29721d9",
+        "timestamp": 1795673396403
+      }
+    ],
+    "4.2 Implement `number-words.ts`": [
+      {
+        "executionId": "a1bee195-5177-48e8-9a04-f65e919bf283",
+        "chatSessionId": "sess_4e48be90-9e61-434e-81d9-cc76ecb5147f",
+        "timestamp": 1795676789606
+      },
+      {
+        "executionId": "a1bee195-5177-48e8-9a04-f65e919bf283",
+        "chatSessionId": "sess_4e48be90-9e61-434e-81d9-cc76ecb5147f",
+        "timestamp": 1795676832278
+      }
+    ],
+    "4.3 Implement `narration-facts.ts`": [
+      {
+        "executionId": "3a8d7dfb-5c5b-44c1-9eac-b6a1c6a5b67f",
+        "chatSessionId": "sess_3770e4ab-de20-4e6b-8116-f9a47622ecec",
+        "timestamp": 1795677620499
+      },
+      {
+        "executionId": "3a8d7dfb-5c5b-44c1-9eac-b6a1c6a5b67f",
+        "chatSessionId": "sess_3770e4ab-de20-4e6b-8116-f9a47622ecec",
+        "timestamp": 1795677693481
+      }
+    ],
+    "4.4 Implement `prompt.ts`": [
+      {
+        "executionId": "9f534c06-459e-44cc-8a09-9479b659d33f",
+        "chatSessionId": "sess_b1f13285-b408-4b40-887b-4dd659b2bafa",
+        "timestamp": 1795679827134
+      },
+      {
+        "executionId": "9f534c06-459e-44cc-8a09-9479b659d33f",
+        "chatSessionId": "sess_b1f13285-b408-4b40-887b-4dd659b2bafa",
+        "timestamp": 1795679869214
+      }
+    ],
+    "4.5 Implement `narration-validator.ts`": [
+      {
+        "executionId": "cc01e745-a59b-4df1-8bb1-0ee3c7bc21ad",
+        "chatSessionId": "sess_e1f894ce-be22-4e69-a6a6-49ffb519f628",
+        "timestamp": 1795679883562
+      },
+      {
+        "executionId": "cc01e745-a59b-4df1-8bb1-0ee3c7bc21ad",
+        "chatSessionId": "sess_e1f894ce-be22-4e69-a6a6-49ffb519f628",
+        "timestamp": 1795679944269
+      }
+    ],
+    "4.6 Implement `cache-key.ts` and `narration-cache.ts`": [
+      {
+        "executionId": "8c66fbee-04ec-4a0d-a3f9-976f3196ce04",
+        "chatSessionId": "sess_bd0833f3-906b-4086-835f-e0a4bb262a1f",
+        "timestamp": 1795679969331
+      },
+      {
+        "executionId": "8c66fbee-04ec-4a0d-a3f9-976f3196ce04",
+        "chatSessionId": "sess_bd0833f3-906b-4086-835f-e0a4bb262a1f",
+        "timestamp": 1795680023740
+      }
+    ],
+    "4.7 Implement `call-budget.ts`": [
+      {
+        "executionId": "1eef2983-396a-41f2-8887-2e463e08a401",
+        "chatSessionId": "sess_5f857bef-d989-41b2-8142-fc62067ed53f",
+        "timestamp": 1795680030332
+      },
+      {
+        "executionId": "1eef2983-396a-41f2-8887-2e463e08a401",
+        "chatSessionId": "sess_5f857bef-d989-41b2-8142-fc62067ed53f",
+        "timestamp": 1795680067160
+      }
+    ],
+    "4.8 Write property tests for facts and prompt determinism and for missing fields": [
+      {
+        "executionId": "0f184662-d369-42a9-8496-e1b2a42137d0",
+        "chatSessionId": "sess_373735cb-50fb-4c04-aebc-f92dcf1cc4cf",
+        "timestamp": 1795680092915
+      },
+      {
+        "executionId": "0f184662-d369-42a9-8496-e1b2a42137d0",
+        "chatSessionId": "sess_373735cb-50fb-4c04-aebc-f92dcf1cc4cf",
+        "timestamp": 1795680132721
+      }
+    ],
+    "4.9 Write property test for number provenance": [
+      {
+        "executionId": "b5ec8b87-fc80-4110-b63b-16559fd4aa92",
+        "chatSessionId": "sess_4120ccea-198c-4fd0-9fd7-e2edd648d6a5",
+        "timestamp": 1795680141906
+      },
+      {
+        "executionId": "b5ec8b87-fc80-4110-b63b-16559fd4aa92",
+        "chatSessionId": "sess_4120ccea-198c-4fd0-9fd7-e2edd648d6a5",
+        "timestamp": 1795680185919
+      }
+    ],
+    "4.10 Write property test for validator purity": [
+      {
+        "executionId": "a0121aaa-8428-4b48-b8a1-5271fc8b9116",
+        "chatSessionId": "sess_b97ef97c-3166-49c4-9655-a76fbf32d868",
+        "timestamp": 1795694024701
+      },
+      {
+        "executionId": "a0121aaa-8428-4b48-b8a1-5271fc8b9116",
+        "chatSessionId": "sess_b97ef97c-3166-49c4-9655-a76fbf32d868",
+        "timestamp": 1795694070009
+      }
+    ],
+    "4.11 Write property test for certainty phrases": [
+      {
+        "executionId": "5b9b22d8-f760-4b56-a7ae-d7aa5d7425e0",
+        "chatSessionId": "sess_6e0a5162-3130-47ca-80c2-9efe5c1ca8bc",
+        "timestamp": 1795694098760
+      },
+      {
+        "executionId": "5b9b22d8-f760-4b56-a7ae-d7aa5d7425e0",
+        "chatSessionId": "sess_6e0a5162-3130-47ca-80c2-9efe5c1ca8bc",
+        "timestamp": 1795694133363
+      }
+    ],
+    "4.12 Write property test for the hedge word in the same sentence": [
+      {
+        "executionId": "b625c1b5-e814-42b4-8889-7be0cf82f8d6",
+        "chatSessionId": "sess_7c09fe8d-f505-4551-b04d-138a43864591",
+        "timestamp": 1795694148408
+      },
+      {
+        "executionId": "b625c1b5-e814-42b4-8889-7be0cf82f8d6",
+        "chatSessionId": "sess_7c09fe8d-f505-4551-b04d-138a43864591",
+        "timestamp": 1795694194314
+      }
+    ],
+    "4.13 Write property test for cache reuse and stale facts": [
+      {
+        "executionId": "c6c24641-2df4-4381-a6df-0d51273aec54",
+        "chatSessionId": "sess_9dd7c480-0917-4988-87dc-84a40fb25114",
+        "timestamp": 1795801565759
+      },
+      {
+        "executionId": "c6c24641-2df4-4381-a6df-0d51273aec54",
+        "chatSessionId": "sess_9dd7c480-0917-4988-87dc-84a40fb25114",
+        "timestamp": 1795801604668
+      }
+    ],
+    "4.14 Write property test for cache size and LRU eviction": [
+      {
+        "executionId": "38cd6836-5429-4799-bcbe-a323b3054850",
+        "chatSessionId": "sess_6c6f5cb4-b391-4762-a4b7-3f38ba43d062",
+        "timestamp": 1795801635821
+      },
+      {
+        "executionId": "38cd6836-5429-4799-bcbe-a323b3054850",
+        "chatSessionId": "sess_6c6f5cb4-b391-4762-a4b7-3f38ba43d062",
+        "timestamp": 1795801708039
+      }
+    ],
+    "4.15 Write property test for expiry": [
+      {
+        "executionId": "df9366f5-29f6-4dd2-a42f-1fe85669b4d4",
+        "chatSessionId": "sess_bb1477c3-39b2-4a51-b71d-43dc2db96d0a",
+        "timestamp": 1795801871404
+      },
+      {
+        "executionId": "df9366f5-29f6-4dd2-a42f-1fe85669b4d4",
+        "chatSessionId": "sess_bb1477c3-39b2-4a51-b71d-43dc2db96d0a",
+        "timestamp": 1795802139325
+      }
+    ],
+    "4.16 Write property test for the call-limit invariant": [
+      {
+        "executionId": "bf201dcb-82b1-4bc1-a7d7-f1857799aa50",
+        "chatSessionId": "sess_32f99126-1c38-4857-8bc9-3e355b31064f",
+        "timestamp": 1795804065947
+      },
+      {
+        "executionId": "bf201dcb-82b1-4bc1-a7d7-f1857799aa50",
+        "chatSessionId": "sess_32f99126-1c38-4857-8bc9-3e355b31064f",
+        "timestamp": 1795804150884
+      }
+    ],
+    "4. Pure core: facts, prompt, validator, cache and call budget": [
+      {
+        "executionId": "bf201dcb-82b1-4bc1-a7d7-f1857799aa50",
+        "chatSessionId": "sess_32f99126-1c38-4857-8bc9-3e355b31064f",
+        "timestamp": 1795804150948
+      }
+    ],
+    "5.1 Run the engine tests and build": [
+      {
+        "executionId": "92935c2c-9926-4625-9b9a-0a4f2e52cc61",
+        "chatSessionId": "sess_90a9159e-0198-455e-8279-ad7e6d6fc2fe",
+        "timestamp": 1795807786415
+      },
+      {
+        "executionId": "92935c2c-9926-4625-9b9a-0a4f2e52cc61",
+        "chatSessionId": "sess_90a9159e-0198-455e-8279-ad7e6d6fc2fe",
+        "timestamp": 1795807831977
+      }
+    ],
+    "5.2 Real boot with `NARRATOR_API_KEY` unset": [
+      {
+        "executionId": "ef575efd-49c0-4944-a87e-7c9a2f026466",
+        "chatSessionId": "sess_653bca1a-29b2-401c-b622-5a395cbd0916",
+        "timestamp": 1795807890926
+      },
+      {
+        "executionId": "ef575efd-49c0-4944-a87e-7c9a2f026466",
+        "chatSessionId": "sess_653bca1a-29b2-401c-b622-5a395cbd0916",
+        "timestamp": 1795807933480
+      }
+    ],
+    "5. Checkpoint B - Pure core: tests green and real boot": [
+      {
+        "executionId": "ef575efd-49c0-4944-a87e-7c9a2f026466",
+        "chatSessionId": "sess_653bca1a-29b2-401c-b622-5a395cbd0916",
+        "timestamp": 1795807933546
+      }
+    ],
+    "6.1 Create `ai-client.ts`": [
+      {
+        "executionId": "18538b36-03c9-4dd3-a27b-5a5a87d6c041",
+        "chatSessionId": "sess_9c8a8dd6-51b5-435c-ac26-3e119a5d1755",
+        "timestamp": 1795807965860
+      },
+      {
+        "executionId": "18538b36-03c9-4dd3-a27b-5a5a87d6c041",
+        "chatSessionId": "sess_9c8a8dd6-51b5-435c-ac26-3e119a5d1755",
+        "timestamp": 1795808011630
+      }
+    ],
+    "6.2 Implement `provider-adapter.service.ts`": [
+      {
+        "executionId": "5854cdf2-44f7-4a34-a354-ceb7823625da",
+        "chatSessionId": "sess_d49d18e3-8d5a-4594-9a7d-f9d33e52e675",
+        "timestamp": 1795808022759
+      },
+      {
+        "executionId": "5854cdf2-44f7-4a34-a354-ceb7823625da",
+        "chatSessionId": "sess_d49d18e3-8d5a-4594-9a7d-f9d33e52e675",
+        "timestamp": 1795808131520
+      }
+    ],
+    "6.3 Write property test for the key staying in the Authorization header": [
+      {
+        "executionId": "fdfc6e27-8e67-4acd-93ba-4fdf26716af7",
+        "chatSessionId": "sess_5ec65b91-03c4-4c78-ae1f-e599a27c87b2",
+        "timestamp": 1795851569337
+      },
+      {
+        "executionId": "fdfc6e27-8e67-4acd-93ba-4fdf26716af7",
+        "chatSessionId": "sess_5ec65b91-03c4-4c78-ae1f-e599a27c87b2",
+        "timestamp": 1795851613325
+      }
+    ],
+    "6.4 Implement `narrator-metrics.service.ts` and `narrator.controller.ts`": [
+      {
+        "executionId": "f4d03119-2817-4c63-b58c-23519fe89c15",
+        "chatSessionId": "sess_b5a1288a-2060-4f72-83a4-94f17f6db217",
+        "timestamp": 1795859662121
+      },
+      {
+        "executionId": "f4d03119-2817-4c63-b58c-23519fe89c15",
+        "chatSessionId": "sess_b5a1288a-2060-4f72-83a4-94f17f6db217",
+        "timestamp": 1795859755368
+      }
+    ],
+    "6.5 Implement `narrator.service.ts`": [
+      {
+        "executionId": "40ee0ef6-51cd-41f9-b274-5f42575cb047",
+        "chatSessionId": "sess_242892fb-22ca-4d4b-9542-e8fb726d63c4",
+        "timestamp": 1795860140685
+      },
+      {
+        "executionId": "40ee0ef6-51cd-41f9-b274-5f42575cb047",
+        "chatSessionId": "sess_242892fb-22ca-4d4b-9542-e8fb726d63c4",
+        "timestamp": 1795860248088
+      }
+    ],
+    "6.6 Write unit tests in `narrator.service.spec.ts` with `FakeAiClient`": [
+      {
+        "executionId": "9b04a4e6-0e75-40e8-936e-38acc6bedc2f",
+        "chatSessionId": "sess_1e738029-1c44-44fb-a1f0-ac7c7a8546e4",
+        "timestamp": 1795860280939
+      },
+      {
+        "executionId": "9b04a4e6-0e75-40e8-936e-38acc6bedc2f",
+        "chatSessionId": "sess_1e738029-1c44-44fb-a1f0-ac7c7a8546e4",
+        "timestamp": 1795860408074
+      }
+    ],
+    "6.7 Write property tests for the service and the payload id": [
+      {
+        "executionId": "7b341678-a1d1-4ca0-835c-46c096fdb438",
+        "chatSessionId": "sess_35119d7d-8969-4b39-9ddd-b796c3f6210c",
+        "timestamp": 1795889968065
+      },
+      {
+        "executionId": "7b341678-a1d1-4ca0-835c-46c096fdb438",
+        "chatSessionId": "sess_35119d7d-8969-4b39-9ddd-b796c3f6210c",
+        "timestamp": 1795890027761
+      }
+    ],
+    "6.8 Create `narrator.module.ts` and its spec": [
+      {
+        "executionId": "8c4d988e-8551-41f0-8d49-dfb380be877a",
+        "chatSessionId": "sess_3c90e68e-1e26-4715-8271-18332e3ff786",
+        "timestamp": 1795890088594
+      },
+      {
+        "executionId": "8c4d988e-8551-41f0-8d49-dfb380be877a",
+        "chatSessionId": "sess_3c90e68e-1e26-4715-8271-18332e3ff786",
+        "timestamp": 1795890140180
+      }
+    ],
+    "6.9 Add `emitNarration` to `haunting-engine/src/engine/events.gateway.ts`": [
+      {
+        "executionId": "74b940b7-03a8-4191-9654-fc927397194a",
+        "chatSessionId": "sess_a07054a2-006d-4130-b3d3-9882444197b0",
+        "timestamp": 1795890238040
+      },
+      {
+        "executionId": "74b940b7-03a8-4191-9654-fc927397194a",
+        "chatSessionId": "sess_a07054a2-006d-4130-b3d3-9882444197b0",
+        "timestamp": 1795890274090
+      }
+    ],
+    "6.10 Wire the poller to the narrator": [
+      {
+        "executionId": "4aef7888-29c8-4049-aba0-5a0969b205c4",
+        "chatSessionId": "sess_37471157-a877-4deb-86e2-a4d6285650ff",
+        "timestamp": 1795890326563
+      },
+      {
+        "executionId": "4aef7888-29c8-4049-aba0-5a0969b205c4",
+        "chatSessionId": "sess_37471157-a877-4deb-86e2-a4d6285650ff",
+        "timestamp": 1795890392369
+      }
+    ],
+    "6.11 Extend `poller.service.spec.ts`": [
+      {
+        "executionId": "a579f2b1-7d22-4708-bd9a-29ad8833d510",
+        "chatSessionId": "sess_6786f110-72bf-42d0-b597-54d05f01e5d2",
+        "timestamp": 1795890412650
+      },
+      {
+        "executionId": "a579f2b1-7d22-4708-bd9a-29ad8833d510",
+        "chatSessionId": "sess_6786f110-72bf-42d0-b597-54d05f01e5d2",
+        "timestamp": 1795890545958
+      }
+    ],
+    "6.12 Import `NarratorModule` in `AppModule`": [
+      {
+        "executionId": "8895f0de-4c27-4f61-88e9-663c7a3eb14b",
+        "chatSessionId": "sess_29b2449a-ee30-48db-8466-bbd835cc3c6c",
+        "timestamp": 1795890555588
+      },
+      {
+        "executionId": "8895f0de-4c27-4f61-88e9-663c7a3eb14b",
+        "chatSessionId": "sess_29b2449a-ee30-48db-8466-bbd835cc3c6c",
+        "timestamp": 1795890585452
+      }
+    ],
+    "6.13 Extend `app.module.spec.ts` with the two `app.init()` tests": [
+      {
+        "executionId": "e83fa2f1-dcbe-4035-befb-8165e7d9de15",
+        "chatSessionId": "sess_2add3c78-46f1-49ef-a4dc-41cf181f9990",
+        "timestamp": 1795890603893
+      },
+      {
+        "executionId": "e83fa2f1-dcbe-4035-befb-8165e7d9de15",
+        "chatSessionId": "sess_2add3c78-46f1-49ef-a4dc-41cf181f9990",
+        "timestamp": 1795890661655
+      }
+    ],
+    "6.14 Write secrecy tests": [
+      {
+        "executionId": "9a891789-7ae4-4583-9e52-51a89e6b67a0",
+        "chatSessionId": "sess_f4f9cbe1-7092-439c-a177-6b6c0737652b",
+        "timestamp": 1795890711993
+      },
+      {
+        "executionId": "9a891789-7ae4-4583-9e52-51a89e6b67a0",
+        "chatSessionId": "sess_f4f9cbe1-7092-439c-a177-6b6c0737652b",
+        "timestamp": 1795890827922
+      }
+    ],
+    "6. Service, provider adapter, metrics, module and poller wiring": [
+      {
+        "executionId": "9a891789-7ae4-4583-9e52-51a89e6b67a0",
+        "chatSessionId": "sess_f4f9cbe1-7092-439c-a177-6b6c0737652b",
+        "timestamp": 1795890827979
+      }
+    ]
+  }
+}

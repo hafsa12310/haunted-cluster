@@ -9,6 +9,7 @@
  */
 
 import type { MonitoredSignal } from '@haunted-cluster/shared';
+import { NARRATOR_MAX_CHARS_CEILING, type NarratorConfig } from '../narrator/narrator-config';
 
 export interface Thresholds {
   ok: number;
@@ -71,6 +72,8 @@ export interface EngineConfig {
   anomaly: AnomalyConfig;
   forecast: ForecastConfig;
   similarity: SimilarityConfig;
+  /** Ghost narrator. Requirements: ghost-narrator 8.2-8.7 */
+  narrator: NarratorConfig;
 }
 
 /**
@@ -105,9 +108,10 @@ interface IssueReader {
   count(name: string, fallback: number): number | undefined;
   /**
    * Strict positive integer: the raw value must match `/^[1-9]\d*$/` with no
-   * padding, signs, decimals or exponents. Unset or blank uses the fallback.
+   * padding, signs, decimals or exponents. Unset uses the fallback; blank does
+   * too unless `rejectBlank` is true (a set-but-empty value is then an issue).
    */
-  strictCount(name: string, fallback: number): number | undefined;
+  strictCount(name: string, fallback: number, rejectBlank?: boolean): number | undefined;
   /** `true` or `false`, trimmed and case-insensitive. Unset or blank uses the fallback. */
   flag(name: string, fallback: boolean): boolean | undefined;
 }
@@ -151,9 +155,10 @@ export function readIssues(env: NodeJS.ProcessEnv): IssueReader {
       }
       return value;
     },
-    strictCount(name, fallback) {
+    strictCount(name, fallback, rejectBlank = false) {
       const raw = env[name];
-      if (raw === undefined || raw.trim() === '') return fallback;
+      if (raw === undefined) return fallback;
+      if (raw.trim() === '' && !rejectBlank) return fallback;
       if (!STRICT_POSITIVE_INTEGER.test(raw)) {
         return fail(name, `${name} must be a positive integer, got "${raw}"`);
       }
@@ -308,6 +313,34 @@ export function loadEngineConfig(env: NodeJS.ProcessEnv): EngineConfig {
   const chaosRateLimitWindowSeconds = r.strictCount('CHAOS_RATE_LIMIT_WINDOW_SECONDS', 60);
   const trustProxy = r.flag('TRUST_PROXY', false);
 
+  // Narrator variables, collected in the same pass.
+  const narratorEnabled = r.flag('NARRATOR_ENABLED', true);
+  const narratorProviderRaw = read(env, 'NARRATOR_PROVIDER') ?? 'openai';
+  const narratorModel = read(env, 'NARRATOR_MODEL') ?? 'gpt-4o-mini';
+  const narratorBaseUrl = baseUrl(read(env, 'NARRATOR_BASE_URL') ?? 'https://api.openai.com/v1');
+  // Whitespace-only counts as empty. The value is never put in an issue message.
+  const narratorApiKey = (env.NARRATOR_API_KEY ?? '').trim();
+  const narratorTimeoutMs = r.strictCount('NARRATOR_TIMEOUT_MS', 4000, true);
+  const narratorMaxCallsPerMinute = r.strictCount('NARRATOR_MAX_CALLS_PER_MINUTE', 10, true);
+  const narratorMaxCallsPerDay = r.strictCount('NARRATOR_MAX_CALLS_PER_DAY', 200, true);
+  const narratorMaxChars = r.strictCount('NARRATOR_MAX_CHARS', 400, true);
+  const narratorCacheMaxEntries = r.strictCount('NARRATOR_CACHE_MAX_ENTRIES', 200, true);
+  const narratorCacheTtlSeconds = r.strictCount('NARRATOR_CACHE_TTL_SECONDS', 600, true);
+
+  const narratorActive = narratorEnabled === true && narratorApiKey !== '';
+  if (narratorActive && narratorProviderRaw !== 'openai') {
+    r.issues.push({
+      variable: 'NARRATOR_PROVIDER',
+      message: `NARRATOR_PROVIDER must be "openai", got "${narratorProviderRaw}"`,
+    });
+  }
+  if (narratorMaxChars !== undefined && narratorMaxChars > NARRATOR_MAX_CHARS_CEILING) {
+    r.issues.push({
+      variable: 'NARRATOR_MAX_CHARS',
+      message: `NARRATOR_MAX_CHARS must not exceed ${NARRATOR_MAX_CHARS_CEILING}, got "${narratorMaxChars}"`,
+    });
+  }
+
   // Cross rules apply only when both sides parsed.
   if (minSamples !== undefined && windowPolls !== undefined && minSamples > windowPolls) {
     r.issues.push({
@@ -345,7 +378,10 @@ export function loadEngineConfig(env: NodeJS.ProcessEnv): EngineConfig {
     minSlopeMbPerS === undefined || warnSeconds === undefined || restartDropMb === undefined ||
     threshold === undefined || durationCapSeconds === undefined ||
     chaosRateLimitMax === undefined || chaosRateLimitWindowSeconds === undefined ||
-    trustProxy === undefined
+    trustProxy === undefined || narratorEnabled === undefined ||
+    narratorTimeoutMs === undefined || narratorMaxCallsPerMinute === undefined ||
+    narratorMaxCallsPerDay === undefined || narratorMaxChars === undefined ||
+    narratorCacheMaxEntries === undefined || narratorCacheTtlSeconds === undefined
   ) {
     throw new ConfigError('ENGINE_CONFIG', 'internal error: intelligence config incomplete');
   }
@@ -365,5 +401,21 @@ export function loadEngineConfig(env: NodeJS.ProcessEnv): EngineConfig {
     },
     forecast: { windowPolls, minSamples, minR2, minSlopeMbPerS, warnSeconds, restartDropMb },
     similarity: { threshold, durationCapSeconds },
+    narrator: {
+      enabled: narratorEnabled,
+      // Validated above: any other value is an issue while active. While
+      // inactive the provider is unused, so it is normalised to 'openai'.
+      provider: 'openai',
+      model: narratorModel,
+      baseUrl: narratorBaseUrl,
+      apiKey: narratorApiKey,
+      timeoutMs: narratorTimeoutMs,
+      maxCallsPerMinute: narratorMaxCallsPerMinute,
+      maxCallsPerDay: narratorMaxCallsPerDay,
+      maxChars: narratorMaxChars,
+      cacheMaxEntries: narratorCacheMaxEntries,
+      cacheTtlSeconds: narratorCacheTtlSeconds,
+      active: narratorActive,
+    },
   };
 }

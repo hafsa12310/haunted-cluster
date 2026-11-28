@@ -1,10 +1,17 @@
 import { Logger } from '@nestjs/common';
-import type { ClusterSnapshot, ServiceName, ServiceSignals } from '@haunted-cluster/shared';
+import type {
+  ClusterSnapshot,
+  NarrationPayload,
+  ServiceName,
+  ServiceSignals,
+} from '@haunted-cluster/shared';
 import { ChaosLogService } from '../chaos-proxy/chaos-log.service';
 import { loadEngineConfig } from '../config/engine-config';
 import type { IncidentEvent } from '../incidents/incident-tracker';
 import type { MetricsCollectorService } from '../metrics/metrics-collector.service';
 import { MetricsUnavailableError } from '../metrics/prometheus.client';
+import type { NarratorService } from '../narrator/narrator.service';
+import type { TriggerEvent } from '../narrator/narrator.types';
 import { EngineStateService } from './engine-state.service';
 import type { EventsGateway } from './events.gateway';
 import { PollerService } from './poller.service';
@@ -43,6 +50,9 @@ jest.mock('../intelligence/similarity/feature-extractor', () => {
   return { ...actual, extractFeatures: jest.fn(actual.extractFeatures) };
 });
 
+/** Captured before fake timers replace it; lets a test wait for real unhandledRejection delivery. */
+const realSetImmediate = setImmediate;
+
 /** Default config: one Poll every 2000 ms, incidents open after 2 Polls. */
 const CONFIG = loadEngineConfig({
   PROMETHEUS_URL: 'http://prometheus:9090',
@@ -70,8 +80,12 @@ function signals(
 type Collect = () => Promise<Record<ServiceName, ServiceSignals>>;
 
 /** A PollerService with a scriptable collector and a recording gateway, on fake timers. */
-function setup(collect: Collect = async () => signals()) {
+function setup(
+  collect: Collect = async () => signals(),
+  narrate: (trigger: TriggerEvent) => Promise<NarrationPayload | null> = async () => null,
+) {
   const collector = { collect: jest.fn(collect) };
+  const narrator = { narrate: jest.fn(narrate) };
   const emitted: (
     | ['snapshot', ClusterSnapshot]
     | ['incident', IncidentEvent]
@@ -81,6 +95,7 @@ function setup(collect: Collect = async () => signals()) {
     emitSnapshot: jest.fn((s: ClusterSnapshot) => emitted.push(['snapshot', s])),
     emitIncidentEvent: jest.fn((e: IncidentEvent) => emitted.push(['incident', e])),
     emitIntelligenceEvent: jest.fn((e: IntelligenceEvent) => emitted.push(['intelligence', e])),
+    emitNarration: jest.fn((_p: NarrationPayload) => undefined),
   };
   const chaosLog = new ChaosLogService();
   const state = new EngineStateService(CONFIG);
@@ -91,9 +106,10 @@ function setup(collect: Collect = async () => signals()) {
     chaosLog,
     state,
     gateway as unknown as EventsGateway,
+    narrator as unknown as NarratorService,
   );
   const snapshots = () => gateway.emitSnapshot.mock.calls.map(([s]) => s);
-  return { poller, collector, gateway, emitted, chaosLog, state, snapshots };
+  return { poller, collector, gateway, narrator, emitted, chaosLog, state, snapshots };
 }
 
 /** A promise the test resolves or rejects by hand. */
@@ -583,6 +599,221 @@ describe('PollerService', () => {
       expect(blind.anomalies).toEqual(before.anomalies);
       expect(blind.forecasts).toEqual(before.forecasts);
       expect(pollEmissions(emitted, 6).map(([kind]) => kind)).toEqual(['snapshot']);
+    });
+  });
+
+  describe('narrator wiring (Ghost-narrator R2.3, 2.4, 2.5, 2.6, 2.8, 2.9)', () => {
+    const stepMock = stepIntelligence as jest.MockedFunction<typeof stepIntelligence>;
+    const applyMock = applySimilarity as jest.MockedFunction<typeof applySimilarity>;
+
+    const PAYLOAD: NarrationPayload = {
+      id: 'narrator:opened:orders:errors:2026-11-08T12:00:02.000Z',
+      kind: 'opened',
+      at: '2026-11-08T12:00:02.000Z',
+      severity: 'alarm',
+      text: 'Orders may be the source of the trouble.',
+      source: 'ai',
+      ref: 'orders:errors',
+    };
+
+    /** Orders is faulty from Poll 0, so its incident opens during Poll 1. */
+    const faultyOrders: Collect = async () => signals({ orders: { errorRatio: 0.5 } });
+
+    /** Payments RSS climbs 10 MB per Poll: a forecast warning appears at Poll 4. */
+    function climbing(): Collect {
+      let poll = 0;
+      return async () => signals({ payments: { rssMb: 80 + 10 * poll++ } });
+    }
+
+    const kinds = (narrate: jest.Mock) =>
+      narrate.mock.calls.map(([trigger]: [TriggerEvent]) => trigger.kind);
+
+    /** Collects unhandled rejections for the length of a test. */
+    function trackUnhandled(): { seen: unknown[]; off: () => void } {
+      const seen: unknown[] = [];
+      const listener = (reason: unknown) => seen.push(reason);
+      process.on('unhandledRejection', listener);
+      return { seen, off: () => process.off('unhandledRejection', listener) };
+    }
+
+    it('emits a returned payload exactly once, and only for the incident that opened', async () => {
+      const { poller, gateway, narrator } = setup(faultyOrders, async () => PAYLOAD);
+
+      start(poller);
+      await jest.advanceTimersByTimeAsync(3 * INTERVAL);
+
+      expect(narrator.narrate).toHaveBeenCalledTimes(1);
+      expect(narrator.narrate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: 'opened',
+          incident: expect.objectContaining({ fingerprint: 'orders:errors' }),
+        }),
+      );
+      expect(gateway.emitNarration).toHaveBeenCalledTimes(1);
+      expect(gateway.emitNarration).toHaveBeenCalledWith(PAYLOAD);
+    });
+
+    it('emits nothing when narrate returns null', async () => {
+      const { poller, gateway, narrator } = setup(faultyOrders, async () => null);
+
+      start(poller);
+      await jest.advanceTimersByTimeAsync(2 * INTERVAL);
+
+      expect(narrator.narrate).toHaveBeenCalledTimes(1);
+      expect(gateway.emitNarration).not.toHaveBeenCalled();
+    });
+
+    it('logs a rejected narrate with class and message only, and keeps polling without an unhandled rejection', async () => {
+      const unhandled = trackUnhandled();
+      try {
+        const { poller, collector, gateway } = setup(faultyOrders, async () => {
+          throw new TypeError('provider exploded');
+        });
+
+        start(poller);
+        await jest.advanceTimersByTimeAsync(2 * INTERVAL);
+
+        expect(error).toHaveBeenCalledWith('Narration failed: TypeError: provider exploded');
+        expect(gateway.emitNarration).not.toHaveBeenCalled();
+        expect(collector.collect).toHaveBeenCalledTimes(3);
+        await new Promise<void>((resolve) => realSetImmediate(resolve));
+        expect(unhandled.seen).toEqual([]);
+      } finally {
+        unhandled.off();
+      }
+    });
+
+    it('logs a throwing emitNarration with no unhandled rejection', async () => {
+      const unhandled = trackUnhandled();
+      try {
+        const { poller, gateway } = setup(faultyOrders, async () => PAYLOAD);
+        gateway.emitNarration.mockImplementation(() => {
+          throw new Error('socket closed');
+        });
+
+        start(poller);
+        await jest.advanceTimersByTimeAsync(2 * INTERVAL);
+
+        expect(error).toHaveBeenCalledWith('Narration failed: Error: socket closed');
+        await new Promise<void>((resolve) => realSetImmediate(resolve));
+        expect(unhandled.seen).toEqual([]);
+      } finally {
+        unhandled.off();
+      }
+    });
+
+    it('does not wait for a pending narration: snapshot and incident go out and the next Poll runs on schedule', async () => {
+      const pending = deferred<NarrationPayload | null>();
+      const { poller, collector, gateway, emitted } = setup(faultyOrders, () => pending.promise);
+
+      start(poller);
+      await jest.advanceTimersByTimeAsync(INTERVAL); // Polls 0 and 1; Poll 1 opens the incident
+
+      expect(emitted.map(([kind]) => kind)).toContain('incident');
+      expect(gateway.emitSnapshot).toHaveBeenCalledTimes(2);
+
+      // The narration is still pending, yet the schedule is untouched.
+      await jest.advanceTimersByTimeAsync(100);
+      expect(gateway.emitNarration).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(INTERVAL - 100);
+      expect(collector.collect).toHaveBeenCalledTimes(3);
+      expect(gateway.emitSnapshot).toHaveBeenCalledTimes(3);
+
+      // A late result is still emitted, once.
+      pending.resolve(PAYLOAD);
+      await jest.advanceTimersByTimeAsync(0);
+      expect(gateway.emitNarration).toHaveBeenCalledTimes(1);
+    });
+
+    it('narrates a forecast warning that was not active in the previous Poll', async () => {
+      const { poller, narrator, emitted } = setup(climbing());
+
+      start(poller);
+      await jest.advanceTimersByTimeAsync(4 * INTERVAL); // Polls 0 to 4
+
+      const warnings = emitted.filter(([k, e]) => k === 'intelligence' && e.type === 'forecast:warning');
+      expect(warnings).toHaveLength(1);
+      expect(narrator.narrate).toHaveBeenCalledTimes(1);
+      expect(narrator.narrate).toHaveBeenCalledWith({
+        kind: 'forecast',
+        forecast: (warnings[0][1] as Extract<IntelligenceEvent, { type: 'forecast:warning' }>).forecast,
+      });
+    });
+
+    it('does not narrate a forecast:warning for a service already warning in the previous Poll', async () => {
+      const { poller, narrator, state, emitted } = setup(climbing());
+
+      start(poller);
+      await jest.advanceTimersByTimeAsync(4 * INTERVAL);
+      expect(state.intelligence.forecast.payments.warning).toBe(true);
+      expect(narrator.narrate).toHaveBeenCalledTimes(1);
+      const first = emitted.find(([k, e]) => k === 'intelligence' && e.type === 'forecast:warning');
+      const repeated = first![1] as IntelligenceEvent;
+
+      stepMock.mockImplementationOnce((prev) => ({ state: prev, events: [repeated] }));
+      await jest.advanceTimersByTimeAsync(INTERVAL); // Poll 5
+
+      expect(emitted.filter(([k, e]) => k === 'intelligence' && e.type === 'forecast:warning')).toHaveLength(2);
+      expect(narrator.narrate).toHaveBeenCalledTimes(1);
+    });
+
+    it('never narrates incident:updated, anomaly:*, forecast:cleared or chaos:triggered', async () => {
+      const { poller, narrator, emitted, chaosLog } = setup(faultyOrders);
+
+      start(poller);
+      await jest.advanceTimersByTimeAsync(INTERVAL); // incident opens: one narration
+      expect(narrator.narrate).toHaveBeenCalledTimes(1);
+      const opened = emitted.find(([k]) => k === 'incident')![1] as IncidentEvent;
+      expect(emitted.some(([k, e]) => k === 'intelligence' && e.type === 'anomaly:detected')).toBe(true);
+
+      chaosLog.record({
+        id: 'chaos-1',
+        service: 'orders',
+        action: 'error-rate',
+        params: { percentage: 50 },
+        at: new Date().toISOString(),
+      });
+      applyMock.mockImplementationOnce((tracker) => ({
+        tracker,
+        events: [{ type: 'updated', incident: opened.incident }],
+        failures: [],
+      }));
+      stepMock.mockImplementationOnce((prev) => ({
+        state: prev,
+        events: [
+          { type: 'forecast:cleared', service: 'payments', reason: 'stopped-rising' },
+          { type: 'anomaly:cleared', service: 'orders', signal: 'rssMb' },
+        ],
+      }));
+      await jest.advanceTimersByTimeAsync(INTERVAL);
+
+      const types = emitted.map(([k, e]) => (k === 'snapshot' ? k : e.type));
+      expect(types).toEqual(expect.arrayContaining(['updated', 'forecast:cleared', 'anomaly:cleared']));
+      expect(narrator.narrate).toHaveBeenCalledTimes(1);
+    });
+
+    it('produces the same snapshots and incident events with a narrator that returns, returns null or fails', async () => {
+      /** Incident ids are random per run; mask them before comparing. */
+      const run = async (narrate: (t: TriggerEvent) => Promise<NarrationPayload | null>) => {
+        jest.setSystemTime(Date.parse('2026-11-08T12:00:00.000Z'));
+        const { poller, emitted, state } = setup(faultyOrders, narrate);
+        poller.onApplicationBootstrap();
+        await jest.advanceTimersByTimeAsync(4 * INTERVAL);
+        poller.onModuleDestroy();
+        const mask = (v: unknown) =>
+          JSON.parse(JSON.stringify(v).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, 'ID'));
+        return mask({ emitted, latest: state.latestSnapshot, open: state.openIncidents() });
+      };
+
+      const withPayload = await run(async () => PAYLOAD);
+      const withNull = await run(async () => null);
+      const withFailure = await run(async () => {
+        throw new Error('nope');
+      });
+
+      expect(withPayload.emitted.length).toBeGreaterThan(4);
+      expect(withNull).toEqual(withPayload);
+      expect(withFailure).toEqual(withPayload);
     });
   });
 

@@ -3,6 +3,7 @@ import type {
   ChaosEvent,
   ClientToServerEvents,
   ClusterSnapshot,
+  NarrationPayload,
   ServerToClientEvents,
 } from '@haunted-cluster/shared';
 import type { Server, Socket } from 'socket.io';
@@ -71,6 +72,11 @@ export class EventsGateway implements OnGatewayConnection, ChaosNotifier {
         throw new Error(`Unhandled intelligence event: ${JSON.stringify(unreachable)}`);
       }
     }
+  }
+
+  /** Ghost-narrator Requirements 7.2, 7.3 */
+  emitNarration(payload: NarrationPayload): void {
+    this.server.emit('narrator:message', payload);
   }
 
   /** Requirement 7.6 */

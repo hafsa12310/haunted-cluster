@@ -12,6 +12,7 @@ import type {
   ForecastClearedPayload,
   MemoryForecast,
 } from './intelligence';
+import type { NarrationPayload } from './narration';
 import type { ClusterSnapshot } from './service-health';
 
 export interface ServerToClientEvents {
@@ -25,6 +26,7 @@ export interface ServerToClientEvents {
   'anomaly:cleared': (payload: AnomalyClearedPayload) => void;
   'forecast:warning': (forecast: MemoryForecast) => void;
   'forecast:cleared': (payload: ForecastClearedPayload) => void;
+  'narrator:message': (payload: NarrationPayload) => void;
 }
 
 /** The frontend only listens; chaos goes through REST so it gets HTTP status codes. */

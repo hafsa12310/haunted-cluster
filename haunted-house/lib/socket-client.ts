@@ -69,7 +69,10 @@ function eventHandler<T>(
   };
 }
 
-const EVENT_HANDLERS: Record<keyof ServerToClientEvents, EventHandler> = {
+// 'narrator:message' is excluded until the ghost-narrator frontend task (task 8) subscribes to it.
+type HandledEvent = Exclude<keyof ServerToClientEvents, 'narrator:message'>;
+
+const EVENT_HANDLERS: Record<HandledEvent, EventHandler> = {
   'cluster:snapshot': eventHandler(parseSnapshot, (snapshot, s) => ({
     type: 'snapshot',
     snapshot,
@@ -130,7 +133,7 @@ export function createEngineConnection(url: string, factory: SocketFactory, sink
     add(event, () => resolved.dispatch({ type: 'connection', event, atMs: resolved.now() }));
   }
 
-  for (const name of Object.keys(EVENT_HANDLERS) as (keyof ServerToClientEvents)[]) {
+  for (const name of Object.keys(EVENT_HANDLERS) as HandledEvent[]) {
     const handle = EVENT_HANDLERS[name];
     add(name, (payload: unknown) => {
       if (!handle(payload, resolved)) {

@@ -7,6 +7,7 @@ import { configureApp } from './app.setup';
 import { ChaosLogService } from './chaos-proxy/chaos-log.service';
 import { CHAOS_NOTIFIER, ChaosProxyService } from './chaos-proxy/chaos-proxy.service';
 import { loadEngineConfig } from './config/engine-config';
+import { AI_CLIENT, FakeAiClient } from './narrator/ai-client';
 import { EngineStateService } from './engine/engine-state.service';
 import { EventsGateway } from './engine/events.gateway';
 import { PollerService } from './engine/poller.service';
@@ -106,6 +107,79 @@ describe('AppModule with configureApp and the chaos rate limit', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+/**
+ * Full AppModule with the Narrator inactive (no key) and active (fake AI client).
+ * No network: the AI client is always a FakeAiClient and Prometheus is faked.
+ *
+ * Requirements: ghost-narrator R1.1, R1.8, R8.8, R11.5, R11.9
+ */
+describe('AppModule with the Narrator inactive and active', () => {
+  const BASE_ENV = {
+    PROMETHEUS_URL: 'http://prometheus:9090',
+    GATEWAY_URL: 'http://gateway:3000',
+    ORDERS_URL: 'http://orders:3001',
+    PAYMENTS_URL: 'http://payments:3002',
+  };
+
+  interface Booted {
+    app: INestApplication;
+    ai: FakeAiClient;
+    emitNarration: jest.SpyInstance;
+    health: { status: number; body: unknown };
+  }
+
+  async function boot(env: Record<string, string>): Promise<Booted> {
+    const config = loadEngineConfig({ ...BASE_ENV, ...env });
+    const ai = FakeAiClient.text('The payments room is quiet.');
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(config)] })
+      .overrideProvider(PrometheusClient)
+      .useValue({ query: jest.fn(fakeQuery) })
+      .overrideProvider(AI_CLIENT)
+      .useValue(ai)
+      .compile();
+    const app = moduleRef.createNestApplication();
+    const emitNarration = jest.spyOn(moduleRef.get(EventsGateway), 'emitNarration');
+
+    // Fake timers only while starting, so the first Poll runs once and later timers never fire.
+    jest.useFakeTimers();
+    try {
+      await expect(app.init()).resolves.toBeDefined();
+      await jest.advanceTimersByTimeAsync(0);
+    } finally {
+      jest.useRealTimers();
+    }
+    // On 127.0.0.1, where supertest connects (see the AppModule suite below).
+    await app.listen(0, '127.0.0.1');
+    const res = await request(app.getHttpServer()).get('/health');
+    return { app, ai, emitNarration, health: { status: res.status, body: res.body } };
+  }
+
+  let inactive: Booted;
+  let active: Booted;
+
+  beforeAll(async () => {
+    inactive = await boot({});
+    active = await boot({ NARRATOR_API_KEY: 'test-key-not-real' });
+  });
+
+  afterAll(async () => {
+    await inactive?.app.close();
+    await active?.app.close();
+  });
+
+  it('init() resolves in both modes and /health is identical', () => {
+    expect(inactive.health.status).toBe(200);
+    expect(inactive.health.body).toEqual({ status: 'ok', service: 'haunting-engine' });
+    expect(active.health.status).toBe(inactive.health.status);
+    expect(active.health.body).toEqual(inactive.health.body);
+  });
+
+  it('inactive mode emits no narrator:message and makes no AI client call', () => {
+    expect(inactive.emitNarration).not.toHaveBeenCalled();
+    expect(inactive.ai.calls).toHaveLength(0);
   });
 });
 

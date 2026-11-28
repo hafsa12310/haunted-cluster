@@ -19,6 +19,31 @@ describe('roundCountdown', () => {
   });
 });
 
+// Keep identical to ROUNDING_TABLE in haunting-engine/src/narrator/narration-facts.spec.ts.
+const ROUNDING_TABLE: readonly (readonly [number, number])[] = [
+  [0, 5],
+  [1, 5],
+  [2, 5],
+  [2.4, 5],
+  [2.5, 5],
+  [7.4, 5],
+  [7.5, 10],
+  [12, 10],
+  [12.5, 15],
+  [47, 45],
+  [48, 50],
+  [100, 100],
+  [102.4, 100],
+  [102.5, 105],
+  [599, 600],
+];
+
+describe('roundCountdown table', () => {
+  it.each(ROUNDING_TABLE)('roundCountdown(%s) = %s', (input, expected) => {
+    expect(roundCountdown(input)).toBe(expected);
+  });
+});
+
 describe('selectCountdown', () => {
   it('formats a warning with a positive time', () => {
     const v = selectCountdown(fc({}));

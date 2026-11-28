@@ -67,6 +67,20 @@ describe('loadEngineConfig', () => {
           restartDropMb: 20,
         },
         similarity: { threshold: 0.85, durationCapSeconds: 300 },
+        narrator: {
+          enabled: true,
+          provider: 'openai',
+          model: 'gpt-4o-mini',
+          baseUrl: 'https://api.openai.com/v1',
+          apiKey: '',
+          timeoutMs: 4000,
+          maxCallsPerMinute: 10,
+          maxCallsPerDay: 200,
+          maxChars: 400,
+          cacheMaxEntries: 200,
+          cacheTtlSeconds: 600,
+          active: false,
+        },
       });
     });
 
@@ -483,6 +497,156 @@ describe('loadEngineConfig: chaos rate limit, proxy trust and CORS (haunted-hous
       const error = configError(() => load({ TRUST_PROXY: value }));
       expect(error.variable).toBe('TRUST_PROXY');
       expect(error.message).toContain('TRUST_PROXY');
+    });
+  });
+});
+
+describe('loadEngineConfig: narrator variables (ghost-narrator Requirements 6.10, 8.5, 8.6, 8.7)', () => {
+  const KEY = 'sk-test-secret-value-123';
+  const numericVariables = [
+    'NARRATOR_TIMEOUT_MS',
+    'NARRATOR_MAX_CALLS_PER_MINUTE',
+    'NARRATOR_MAX_CALLS_PER_DAY',
+    'NARRATOR_MAX_CHARS',
+    'NARRATOR_CACHE_MAX_ENTRIES',
+    'NARRATOR_CACHE_TTL_SECONDS',
+  ];
+
+  describe('defaults', () => {
+    it('defaults all eleven variables and is inactive without a key', () => {
+      expect(load().narrator).toEqual({
+        enabled: true,
+        provider: 'openai',
+        model: 'gpt-4o-mini',
+        baseUrl: 'https://api.openai.com/v1',
+        apiKey: '',
+        timeoutMs: 4000,
+        maxCallsPerMinute: 10,
+        maxCallsPerDay: 200,
+        maxChars: 400,
+        cacheMaxEntries: 200,
+        cacheTtlSeconds: 600,
+        active: false,
+      });
+    });
+
+    it('is active with a key and the other defaults', () => {
+      const narrator = load({ NARRATOR_API_KEY: KEY }).narrator;
+      expect(narrator.active).toBe(true);
+      expect(narrator.apiKey).toBe(KEY);
+      expect(narrator.provider).toBe('openai');
+    });
+  });
+
+  describe.each(numericVariables)('%s', (name) => {
+    it.each([
+      ['zero', '0'],
+      ['negative', '-1'],
+      ['decimal', '1.5'],
+      ['exponent', '1e3'],
+      ['padded', ' 5'],
+      ['empty', ''],
+    ])('rejects a %s value (%j) with a ConfigError naming the variable', (_label, value) => {
+      const error = configError(() => load({ [name]: value }));
+      expect(error.variable).toBe(name);
+      expect(error.variables).toEqual([name]);
+      expect(error.message).toContain(name);
+    });
+
+    it('accepts a plain positive integer', () => {
+      expect(() => load({ [name]: '7' })).not.toThrow();
+    });
+  });
+
+  describe('NARRATOR_MAX_CHARS ceiling', () => {
+    it.each([
+      ['without a key', {}],
+      ['with a key', { NARRATOR_API_KEY: KEY }],
+    ])('rejects 601 %s', (_label, extra) => {
+      const error = configError(() => load({ ...extra, NARRATOR_MAX_CHARS: '601' }));
+      expect(error.variable).toBe('NARRATOR_MAX_CHARS');
+      expect(error.message).toContain('NARRATOR_MAX_CHARS');
+    });
+
+    it('accepts 600', () => {
+      expect(load({ NARRATOR_MAX_CHARS: '600' }).narrator.maxChars).toBe(600);
+    });
+  });
+
+  describe('NARRATOR_PROVIDER', () => {
+    it('rejects other while active', () => {
+      const error = configError(() => load({ NARRATOR_API_KEY: KEY, NARRATOR_PROVIDER: 'other' }));
+      expect(error.variable).toBe('NARRATOR_PROVIDER');
+    });
+
+    it('accepts other without a key', () => {
+      expect(load({ NARRATOR_PROVIDER: 'other' }).narrator.active).toBe(false);
+    });
+
+    it('accepts other when disabled', () => {
+      const config = load({ NARRATOR_API_KEY: KEY, NARRATOR_ENABLED: 'false', NARRATOR_PROVIDER: 'other' });
+      expect(config.narrator.active).toBe(false);
+    });
+  });
+
+  describe('NARRATOR_ENABLED', () => {
+    it('rejects maybe', () => {
+      const error = configError(() => load({ NARRATOR_ENABLED: 'maybe' }));
+      expect(error.variable).toBe('NARRATOR_ENABLED');
+    });
+
+    it.each([
+      ['TRUE', true],
+      [' false ', false],
+    ])('accepts %j as %s', (value, expected) => {
+      expect(load({ NARRATOR_ENABLED: value }).narrator.enabled).toBe(expected);
+    });
+  });
+
+  describe('NARRATOR_API_KEY', () => {
+    it('treats a whitespace-only key as inactive', () => {
+      const narrator = load({ NARRATOR_API_KEY: '   ' }).narrator;
+      expect(narrator.active).toBe(false);
+      expect(narrator.apiKey).toBe('');
+    });
+
+    it('is inactive when disabled even with a key', () => {
+      expect(load({ NARRATOR_API_KEY: KEY, NARRATOR_ENABLED: 'false' }).narrator.active).toBe(false);
+    });
+  });
+
+  describe('single ConfigError', () => {
+    it('names both a bad narrator variable and a bad existing variable', () => {
+      const error = configError(() => load({ NARRATOR_TIMEOUT_MS: '0', ANOMALY_ALPHA: '0' }));
+      expect(error.variables).toEqual(expect.arrayContaining(['NARRATOR_TIMEOUT_MS', 'ANOMALY_ALPHA']));
+      expect(error.variables).toHaveLength(2);
+      expect(error.message).toContain('NARRATOR_TIMEOUT_MS');
+      expect(error.message).toContain('ANOMALY_ALPHA');
+    });
+  });
+
+  describe('key secrecy', () => {
+    it('never puts a set key value in an error message', () => {
+      const error = configError(() =>
+        load({
+          NARRATOR_API_KEY: KEY,
+          NARRATOR_PROVIDER: 'other',
+          NARRATOR_MAX_CHARS: '601',
+          NARRATOR_TIMEOUT_MS: '1e3',
+          NARRATOR_CACHE_TTL_SECONDS: '',
+          ANOMALY_ALPHA: '0',
+        }),
+      );
+      expect(error.variables).toEqual(
+        expect.arrayContaining([
+          'NARRATOR_PROVIDER',
+          'NARRATOR_MAX_CHARS',
+          'NARRATOR_TIMEOUT_MS',
+          'NARRATOR_CACHE_TTL_SECONDS',
+          'ANOMALY_ALPHA',
+        ]),
+      );
+      expect(error.message).not.toContain(KEY);
     });
   });
 });

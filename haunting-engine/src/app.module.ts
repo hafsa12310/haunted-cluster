@@ -5,6 +5,7 @@ import type { EngineConfig } from './config/engine-config';
 import { EngineModule } from './engine/engine.module';
 import { IncidentsModule } from './incidents/incidents.module';
 import { MetricsModule } from './metrics/metrics.module';
+import { NarratorModule } from './narrator/narrator.module';
 
 /**
  * Root module. Takes an already-loaded config, like ConfigModule, so `main.ts`
@@ -22,6 +23,7 @@ export class AppModule {
         MetricsModule,
         ChaosProxyModule,
         IncidentsModule,
+        NarratorModule,
         EngineModule,
       ],
     };

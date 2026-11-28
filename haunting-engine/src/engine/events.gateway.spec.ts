@@ -4,6 +4,7 @@ import type {
   ClusterSnapshot,
   Incident,
   MemoryForecast,
+  NarrationPayload,
 } from '@haunted-cluster/shared';
 import { loadEngineConfig } from '../config/engine-config';
 import type { IncidentEvent } from '../incidents/incident-tracker';
@@ -271,6 +272,23 @@ describe('EventsGateway', () => {
       gateway.emitSnapshot(SNAPSHOT);
 
       expect(server.emit.mock.calls).toEqual([['cluster:snapshot', SNAPSHOT]]);
+    });
+
+    it('emitNarration broadcasts narrator:message with the payload (Ghost-narrator Requirements 7.2, 7.3)', () => {
+      const { gateway, server } = setup();
+      const payload: NarrationPayload = {
+        id: 'narrator:opened:i1:2026-11-08T12:00:01.000Z',
+        kind: 'opened',
+        at: '2026-11-08T12:00:01.000Z',
+        severity: 'alarm',
+        text: 'Orders is screaming.',
+        source: 'ai',
+        ref: 'i1',
+      };
+
+      gateway.emitNarration(payload);
+
+      expect(server.emit.mock.calls).toEqual([['narrator:message', payload]]);
     });
 
     it('emitChaos broadcasts chaos:triggered (Requirement 7.6)', () => {

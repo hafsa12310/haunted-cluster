@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { ChaosProxyModule } from '../chaos-proxy/chaos-proxy.module';
 import { CHAOS_NOTIFIER } from '../chaos-proxy/chaos-proxy.service';
 import { MetricsModule } from '../metrics/metrics.module';
+import { NarratorModule } from '../narrator/narrator.module';
 import { EngineStateService } from './engine-state.service';
 import { EventsGateway } from './events.gateway';
 import { HealthController } from './health.controller';
@@ -20,7 +21,7 @@ import { SnapshotController } from './snapshot.controller';
  */
 @Global()
 @Module({
-  imports: [MetricsModule, ChaosProxyModule],
+  imports: [MetricsModule, ChaosProxyModule, NarratorModule],
   controllers: [SnapshotController, HealthController],
   providers: [
     EngineStateService,

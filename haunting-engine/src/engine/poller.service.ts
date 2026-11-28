@@ -21,6 +21,8 @@ import {
 import { applySimilarity } from '../intelligence/similarity/incident-similarity';
 import { MetricsCollectorService } from '../metrics/metrics-collector.service';
 import { MetricsUnavailableError } from '../metrics/prometheus.client';
+import { NarratorService } from '../narrator/narrator.service';
+import type { TriggerEvent } from '../narrator/narrator.types';
 import { EngineStateService } from './engine-state.service';
 import { EventsGateway } from './events.gateway';
 
@@ -47,6 +49,7 @@ export class PollerService implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly chaosLog: ChaosLogService,
     private readonly state: EngineStateService,
     private readonly gateway: EventsGateway,
+    private readonly narrator: NarratorService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -176,6 +179,32 @@ export class PollerService implements OnApplicationBootstrap, OnModuleDestroy {
     for (const event of intelligenceEvents) {
       if (event.type.startsWith('anomaly:')) this.gateway.emitIntelligenceEvent(event);
     }
+
+    // Narration (Ghost-narrator R2.1-2.6, 2.9): opened/resolved incidents and a
+    // forecast warning that was not already active in the previous Poll.
+    for (const event of incidentEvents) {
+      if (event.type === 'opened') this.narrate({ kind: 'opened', incident: event.incident });
+      else if (event.type === 'resolved') this.narrate({ kind: 'resolved', incident: event.incident });
+    }
+    for (const event of intelligenceEvents) {
+      if (event.type !== 'forecast:warning') continue;
+      const wasWarningActive = prevIntel.forecast[event.forecast.service]?.warning === true;
+      if (!wasWarningActive) this.narrate({ kind: 'forecast', forecast: event.forecast });
+    }
+  }
+
+  /** Fire and forget: never awaited, so a slow or failing narration cannot delay the Poll. */
+  private narrate(trigger: TriggerEvent): void {
+    void this.narrator
+      .narrate(trigger)
+      .then((payload) => {
+        if (payload) this.gateway.emitNarration(payload);
+      })
+      .catch((error: unknown) => {
+        // Only class and message: never the trigger, prompt or provider payload.
+        const name = error instanceof Error ? error.constructor.name : typeof error;
+        this.logger.error(`Narration failed: ${name}: ${describe(error)}`);
+      });
   }
 }
 
