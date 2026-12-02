@@ -6,6 +6,7 @@ import {
   parseForecastCleared,
   parseIncident,
   parseIncidentList,
+  parseNarration,
   parseSnapshot,
 } from './validate';
 
@@ -79,4 +80,30 @@ describe('validate: one missing field per event type returns null', () => {
       expect(parseForecast(bad)).toBeNull();
     }
   });
+});
+
+describe('validate: parseNarration', () => {
+  const narration = {
+    id: 'narrator:opened:inc-1:2025-01-01T00:00:00.000Z',
+    kind: 'opened',
+    at: '2025-01-01T00:00:00.000Z',
+    severity: 'warning',
+    text: 'Orders is groaning.',
+    source: 'ai',
+    ref: 'inc-1',
+  };
+  it('accepts a valid payload', () => expect(parseNarration(narration)).toEqual(narration));
+  it('rejects empty id', () => expect(parseNarration({ ...narration, id: '' })).toBeNull());
+  it('rejects empty ref', () => expect(parseNarration({ ...narration, ref: '' })).toBeNull());
+  it('rejects unknown kind', () => expect(parseNarration({ ...narration, kind: 'x' })).toBeNull());
+  it('rejects unknown severity', () => expect(parseNarration({ ...narration, severity: 'x' })).toBeNull());
+  it('rejects unknown source', () => expect(parseNarration({ ...narration, source: 'x' })).toBeNull());
+  it('rejects empty text', () => expect(parseNarration({ ...narration, text: '' })).toBeNull());
+  it('rejects text over 600 characters', () =>
+    expect(parseNarration({ ...narration, text: 'a'.repeat(601) })).toBeNull());
+  it('accepts text of exactly 600 characters', () =>
+    expect(parseNarration({ ...narration, text: 'a'.repeat(600) })).not.toBeNull());
+  it('rejects an unparseable at', () => expect(parseNarration({ ...narration, at: 'nope' })).toBeNull());
+  it('rejects a non-string at', () => expect(parseNarration({ ...narration, at: 5 })).toBeNull());
+  it('rejects non-objects', () => expect(parseNarration(null)).toBeNull());
 });

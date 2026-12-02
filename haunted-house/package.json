@@ -10,6 +10,7 @@
     "start": "next start -p 3100 -H 0.0.0.0",
     "pretest": "npm run build:shared && node scripts/check-shared-dist.mjs",
     "test": "jest --runInBand",
+    "check:no-secrets": "node scripts/check-no-secrets.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

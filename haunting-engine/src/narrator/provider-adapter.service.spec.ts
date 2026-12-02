@@ -1,5 +1,5 @@
 import { loadEngineConfig } from '../config/engine-config';
-import type { AiCompletionRequest } from './ai-client';
+import { ProviderError, type AiCompletionRequest } from './ai-client';
 import { ProviderAdapterService } from './provider-adapter.service';
 
 const KEY = 'sk-test-SECRET-key-123';
@@ -62,8 +62,52 @@ describe('ProviderAdapterService', () => {
         { role: 'system', content: 'system text' },
         { role: 'user', content: 'user text' },
       ],
-      max_tokens: 200,
+      max_completion_tokens: 1024,
+      reasoning_effort: 'low',
     });
+  });
+
+  it('keeps the fixed token budget regardless of NARRATOR_MAX_CHARS', async () => {
+    fetchMock.mockResolvedValue(okAnswer('boo'));
+    await makeAdapter({ NARRATOR_MAX_CHARS: '500' }).complete(REQUEST);
+    const body = JSON.parse(lastCall().init.body as string) as Record<string, unknown>;
+    expect(body.max_completion_tokens).toBe(1024);
+    expect(body).not.toHaveProperty('max_tokens');
+  });
+
+  it('ignores message.reasoning: not returned and not logged', async () => {
+    const secretThoughts = 'REASONING-SENTINEL-do-not-leak';
+    const spies = (['log', 'warn', 'error', 'debug', 'info'] as const).map((m) =>
+      jest.spyOn(console, m).mockImplementation(() => undefined),
+    );
+    try {
+      fetchMock.mockResolvedValue(
+        jsonResponse({
+          choices: [
+            { message: { content: 'the answer', reasoning: secretThoughts }, finish_reason: 'stop' },
+          ],
+        }),
+      );
+      const text = await makeAdapter().complete(REQUEST);
+      expect(text).toBe('the answer');
+      expect(text).not.toContain(secretThoughts);
+      for (const spy of spies) {
+        expect(JSON.stringify(spy.mock.calls)).not.toContain(secretThoughts);
+      }
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+
+  it('does not use reasoning when content is empty', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        choices: [{ message: { content: '', reasoning: 'thinking' }, finish_reason: 'length' }],
+      }),
+    );
+    const error = (await makeAdapter().complete(REQUEST).catch((e: unknown) => e)) as ProviderError;
+    expect(error.info).toEqual({ status: 200, empty: true, finishReason: 'length' });
+    expect(JSON.stringify(error.info)).not.toContain('thinking');
   });
 
   it('uses NARRATOR_BASE_URL and strips a trailing slash', async () => {
@@ -91,6 +135,46 @@ describe('ProviderAdapterService', () => {
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toContain('401');
     expect((error as Error).message).not.toContain(KEY);
+  });
+
+  it('carries status, error code and type from the provider error body, not its message', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        { error: { message: `bad key ${KEY}`, type: 'invalid_request_error', code: 'insufficient_quota' } },
+        429,
+      ),
+    );
+    const error = await makeAdapter().complete(REQUEST).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ProviderError);
+    expect((error as ProviderError).info).toEqual({
+      status: 429,
+      code: 'insufficient_quota',
+      type: 'invalid_request_error',
+    });
+    expect(JSON.stringify((error as ProviderError).info)).not.toContain(KEY);
+  });
+
+  it('drops provider code/type values that are not short identifiers', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ error: { type: 'a long sentence with spaces', code: KEY + ' x' } }, 400),
+    );
+    const error = (await makeAdapter().complete(REQUEST).catch((e: unknown) => e)) as ProviderError;
+    expect(error.info).toEqual({ status: 400, code: undefined, type: undefined });
+  });
+
+  it('flags an empty answer and reports the finish reason', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ choices: [{ message: { content: '' }, finish_reason: 'length' }] }),
+    );
+    const error = (await makeAdapter().complete(REQUEST).catch((e: unknown) => e)) as ProviderError;
+    expect(error.info).toEqual({ status: 200, empty: true, finishReason: 'length' });
+  });
+
+  it('reports the network cause code without the message', async () => {
+    const failure = Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } });
+    fetchMock.mockRejectedValue(failure);
+    const error = (await makeAdapter().complete(REQUEST).catch((e: unknown) => e)) as ProviderError;
+    expect(error.info.cause).toBe('ECONNREFUSED');
   });
 
   it('throws on a network error without leaking the key', async () => {

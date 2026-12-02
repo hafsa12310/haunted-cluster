@@ -137,13 +137,13 @@ describe('createEngineConnection', () => {
     warn.mockRestore();
   });
 
-  it('subscribes to all ten server events and the three connection events', () => {
+  it('subscribes to all eleven server events and the three connection events', () => {
     const { socket } = setup();
     for (const name of EVENT_NAMES) expect(socket.handlers.get(name)?.size).toBe(1);
     for (const name of ['connect', 'connect_error', 'disconnect']) {
       expect(socket.handlers.get(name)?.size).toBe(1);
     }
-    expect(socket.handlers.size).toBe(13);
+    expect(socket.handlers.size).toBe(14);
   });
 
   it.each(['connect', 'connect_error', 'disconnect'] as const)('maps %s to a connection action', (event) => {

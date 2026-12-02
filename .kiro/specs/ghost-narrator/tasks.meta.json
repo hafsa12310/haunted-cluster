@@ -39,6 +39,10 @@
     "6.7 Write property tests for the service and the payload id": {
       "status": "passed",
       "lastRunTimestamp": 1795890019470
+    },
+    "8.2 Write property test for invalid payloads": {
+      "status": "passed",
+      "lastRunTimestamp": 1795894786957
     }
   },
   "executionHistory": {
@@ -562,6 +566,240 @@
         "executionId": "9a891789-7ae4-4583-9e52-51a89e6b67a0",
         "chatSessionId": "sess_f4f9cbe1-7092-439c-a177-6b6c0737652b",
         "timestamp": 1795890827979
+      }
+    ],
+    "7.1 Run the engine tests and build": [
+      {
+        "executionId": "755a4bdf-5649-489e-abc6-112bbd8593f0",
+        "chatSessionId": "sess_616af61c-b4a9-497e-aadc-58210c2c89a0",
+        "timestamp": 1795890895830
+      },
+      {
+        "executionId": "755a4bdf-5649-489e-abc6-112bbd8593f0",
+        "chatSessionId": "sess_616af61c-b4a9-497e-aadc-58210c2c89a0",
+        "timestamp": 1795890934171
+      }
+    ],
+    "7.2 Real boot with `NARRATOR_API_KEY` unset": [
+      {
+        "executionId": "502ce2e1-7015-4245-a2f4-ddc7872f7494",
+        "chatSessionId": "sess_c7d49650-66aa-429f-9933-697fea461e16",
+        "timestamp": 1795891014270
+      },
+      {
+        "executionId": "502ce2e1-7015-4245-a2f4-ddc7872f7494",
+        "chatSessionId": "sess_c7d49650-66aa-429f-9933-697fea461e16",
+        "timestamp": 1795891344763
+      }
+    ],
+    "7. Checkpoint C - Engine: tests green and real boot": [
+      {
+        "executionId": "502ce2e1-7015-4245-a2f4-ddc7872f7494",
+        "chatSessionId": "sess_c7d49650-66aa-429f-9933-697fea461e16",
+        "timestamp": 1795891344866
+      }
+    ],
+    "8.1 Add `parseNarration` to `haunted-house/state/validate.ts`": [
+      {
+        "executionId": "7b10d477-c33b-4937-8c0a-91f62724f29b",
+        "chatSessionId": "sess_1daca531-f7ec-48c6-a3d6-e6d63dc46a1a",
+        "timestamp": 1795894675203
+      },
+      {
+        "executionId": "7b10d477-c33b-4937-8c0a-91f62724f29b",
+        "chatSessionId": "sess_1daca531-f7ec-48c6-a3d6-e6d63dc46a1a",
+        "timestamp": 1795894718673
+      }
+    ],
+    "8.2 Write property test for invalid payloads": [
+      {
+        "executionId": "c29c3936-bc63-4aa6-9216-01fed3cc5ca8",
+        "chatSessionId": "sess_907e767b-8f35-4195-bc54-963583854cc6",
+        "timestamp": 1795894747924
+      },
+      {
+        "executionId": "c29c3936-bc63-4aa6-9216-01fed3cc5ca8",
+        "chatSessionId": "sess_907e767b-8f35-4195-bc54-963583854cc6",
+        "timestamp": 1795894797504
+      }
+    ],
+    "8.3 Handle `narrator:message` in the socket client, action type and store": [
+      {
+        "executionId": "e1c2a9b0-d9c1-4c66-9069-9e8e735a2196",
+        "chatSessionId": "sess_ff93c181-9b29-44f2-8646-d84b6bb2812a",
+        "timestamp": 1795894816808
+      },
+      {
+        "executionId": "e1c2a9b0-d9c1-4c66-9069-9e8e735a2196",
+        "chatSessionId": "sess_ff93c181-9b29-44f2-8646-d84b6bb2812a",
+        "timestamp": 1795894912386
+      }
+    ],
+    "8.4 Write unit tests for the store path": [
+      {
+        "executionId": "1146c297-79f0-42d5-8b95-891302e7020c",
+        "chatSessionId": "sess_6d3d427b-77c9-437f-8bac-6f327a1acc6c",
+        "timestamp": 1795894962720
+      },
+      {
+        "executionId": "1146c297-79f0-42d5-8b95-891302e7020c",
+        "chatSessionId": "sess_6d3d427b-77c9-437f-8bac-6f327a1acc6c",
+        "timestamp": 1795895020470
+      }
+    ],
+    "8.5 Write property test for duplicate ids": [
+      {
+        "executionId": "f3c4b917-f2be-4eff-a934-deadcf4a4543",
+        "chatSessionId": "sess_d304610d-eedd-428d-bea8-1d55a1c4dd22",
+        "timestamp": 1795895046949
+      },
+      {
+        "executionId": "f3c4b917-f2be-4eff-a934-deadcf4a4543",
+        "chatSessionId": "sess_d304610d-eedd-428d-bea8-1d55a1c4dd22",
+        "timestamp": 1795895105992
+      }
+    ],
+    "8.6 Write the Ghost_Area layout test": [
+      {
+        "executionId": "f4374e97-8f77-4513-b26c-d8052770630e",
+        "chatSessionId": "sess_b0f2711c-999b-4c3e-a770-02009e5d7edb",
+        "timestamp": 1795895159886
+      },
+      {
+        "executionId": "f4374e97-8f77-4513-b26c-d8052770630e",
+        "chatSessionId": "sess_b0f2711c-999b-4c3e-a770-02009e5d7edb",
+        "timestamp": 1795895189951
+      }
+    ],
+    "8.7 Write the no-secret-in-frontend check": [
+      {
+        "executionId": "f17b1464-3c1b-4f59-bb79-0511816f2e7d",
+        "chatSessionId": "sess_1c4d7261-a0d1-4c0d-89de-969015f6216f",
+        "timestamp": 1795895223802
+      },
+      {
+        "executionId": "f17b1464-3c1b-4f59-bb79-0511816f2e7d",
+        "chatSessionId": "sess_1c4d7261-a0d1-4c0d-89de-969015f6216f",
+        "timestamp": 1795895300266
+      }
+    ],
+    "8. Frontend wiring": [
+      {
+        "executionId": "f17b1464-3c1b-4f59-bb79-0511816f2e7d",
+        "chatSessionId": "sess_1c4d7261-a0d1-4c0d-89de-969015f6216f",
+        "timestamp": 1795895300301
+      }
+    ],
+    "9.1 Run the frontend tests and build": [
+      {
+        "executionId": "0d6c8d64-1dcb-4ac0-a86d-0f72224aee2e",
+        "chatSessionId": "sess_e21bdb9a-446d-46ef-b2d2-2b2f19f1a425",
+        "timestamp": 1795895316930
+      },
+      {
+        "executionId": "0d6c8d64-1dcb-4ac0-a86d-0f72224aee2e",
+        "chatSessionId": "sess_e21bdb9a-446d-46ef-b2d2-2b2f19f1a425",
+        "timestamp": 1795895353813
+      }
+    ],
+    "9.2 Real boot with `NARRATOR_API_KEY` unset": [
+      {
+        "executionId": "8c306e90-f41b-4c8e-9c50-83bb99665590",
+        "chatSessionId": "sess_3dab54c6-03ef-4171-9bba-008d287c32d1",
+        "timestamp": 1795895389361
+      },
+      {
+        "executionId": "8c306e90-f41b-4c8e-9c50-83bb99665590",
+        "chatSessionId": "sess_3dab54c6-03ef-4171-9bba-008d287c32d1",
+        "timestamp": 1795895732459
+      }
+    ],
+    "9. Checkpoint D - Frontend: tests green and real boot": [
+      {
+        "executionId": "8c306e90-f41b-4c8e-9c50-83bb99665590",
+        "chatSessionId": "sess_3dab54c6-03ef-4171-9bba-008d287c32d1",
+        "timestamp": 1795895732511
+      }
+    ],
+    "10.1 Run the real-provider check": [
+      {
+        "executionId": "e18cb9e1-ec08-4707-9e33-4b2e25dbe98f",
+        "chatSessionId": "sess_06174470-2683-4267-9f1f-056a899c9cdf",
+        "timestamp": 1796207335875
+      },
+      {
+        "executionId": "4fd6a082-68b9-4a07-9138-df342db37f37",
+        "chatSessionId": "sess_06174470-2683-4267-9f1f-056a899c9cdf",
+        "timestamp": 1796210030407
+      }
+    ],
+    "10.2 Record the result in `NOTES.md`": [
+      {
+        "executionId": "4fd6a082-68b9-4a07-9138-df342db37f37",
+        "chatSessionId": "sess_06174470-2683-4267-9f1f-056a899c9cdf",
+        "timestamp": 1796210034484
+      },
+      {
+        "executionId": "4fd6a082-68b9-4a07-9138-df342db37f37",
+        "chatSessionId": "sess_06174470-2683-4267-9f1f-056a899c9cdf",
+        "timestamp": 1796210181905
+      }
+    ],
+    "10. Final milestone - Manual check with a real provider": [
+      {
+        "executionId": "4fd6a082-68b9-4a07-9138-df342db37f37",
+        "chatSessionId": "sess_06174470-2683-4267-9f1f-056a899c9cdf",
+        "timestamp": 1796210181942
+      }
+    ],
+    "11.1 Update `.kiro/steering/roadmap.md`": [
+      {
+        "executionId": "306e04ba-7f36-4c54-a7b0-fb039ac996a8",
+        "chatSessionId": "sess_463c340d-30c9-4d98-b33d-f713c3856750",
+        "timestamp": 1796210205293
+      },
+      {
+        "executionId": "306e04ba-7f36-4c54-a7b0-fb039ac996a8",
+        "chatSessionId": "sess_463c340d-30c9-4d98-b33d-f713c3856750",
+        "timestamp": 1796210248625
+      }
+    ],
+    "11.2 Update `.kiro/steering/structure.md`": [
+      {
+        "executionId": "f962e3cd-536c-4afd-9199-a330a1b5b293",
+        "chatSessionId": "sess_fd5e672d-ab6a-46f7-b029-d6adea9311eb",
+        "timestamp": 1796210265169
+      },
+      {
+        "executionId": "f962e3cd-536c-4afd-9199-a330a1b5b293",
+        "chatSessionId": "sess_fd5e672d-ab6a-46f7-b029-d6adea9311eb",
+        "timestamp": 1796210322509
+      }
+    ],
+    "11. Update the steering documents": [
+      {
+        "executionId": "f962e3cd-536c-4afd-9199-a330a1b5b293",
+        "chatSessionId": "sess_fd5e672d-ab6a-46f7-b029-d6adea9311eb",
+        "timestamp": 1796210322553
+      }
+    ],
+    "12.1 Run every suite and the full stack": [
+      {
+        "executionId": "9bc80d09-a66f-4a39-8799-a68b40215454",
+        "chatSessionId": "sess_5d9a88f3-a04a-4424-8007-36a341f9306c",
+        "timestamp": 1796210345888
+      },
+      {
+        "executionId": "9bc80d09-a66f-4a39-8799-a68b40215454",
+        "chatSessionId": "sess_5d9a88f3-a04a-4424-8007-36a341f9306c",
+        "timestamp": 1796210454449
+      }
+    ],
+    "12. Final checkpoint - Full suites and full stack boot": [
+      {
+        "executionId": "9bc80d09-a66f-4a39-8799-a68b40215454",
+        "chatSessionId": "sess_5d9a88f3-a04a-4424-8007-36a341f9306c",
+        "timestamp": 1796210454505
       }
     ]
   }

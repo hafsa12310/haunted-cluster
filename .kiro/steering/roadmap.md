@@ -25,21 +25,35 @@ inclusion: always
   one proxy hop (Express `trust proxy` = 1), so a client-supplied `X-Forwarded-For` cannot
   change the client key; otherwise it uses the direct connection address. `CORS_ORIGIN`
   exposes the `Retry-After` header to the browser.
+- `ghost-narrator` spec: all tasks complete (`.kiro/specs/ghost-narrator/tasks.md`).
+  Server-side AI explanations of incidents, grounded in the engine's metric facts.
+  Provider-neutral OpenAI-compatible adapter (built-in `fetch`, key only in the
+  Authorization header, configured by the `NARRATOR_*` variables). An honesty validator
+  checks every narration (length cap, numbers traced to the event's facts, hedged
+  certainty). Cache, per-minute and per-day call limits, and a rule-based fallback
+  when the provider is unavailable or the text is rejected. Outcomes appear as
+  `narrator_requests_total{outcome=...}` on the engine's `/metrics`. Accepted narrations
+  go to the frontend as the `narrator:message` Socket.IO event (types in
+  `shared/narration.ts`); fallbacks emit no event. Without a key the narrator is
+  inactive and the app boots normally. Measured result (NOTES.md, 2026-12-02): real
+  provider check passed with Groq, model `openai/gpt-oss-120b`. One incident
+  (payments error rate 80% via the engine chaos proxy) produced exactly one
+  `narrator:message` with `source: 'ai'` about 13 s later, and the `ai` outcome counter
+  rose from 0 to 1 with `fallback_rejected` at 0.
 
-## Next phase: `ghost-narrator`
-- No spec exists yet. Create `.kiro/specs/ghost-narrator/` with
-  requirements → design → tasks, and get each reviewed before writing code.
-- Scope: server-side LLM explanations of incidents, grounded in actual metric data, with
-  caching, rate limiting and a fallback message when the API is unavailable.
-- API keys never reach the browser; LLM calls run server-side only.
 
-## Later phases (in order)
-1. Deployment, demo video, write-up. Deployment must:
-   - build the haunted-house image with the public engine URL (`NEXT_PUBLIC_ENGINE_URL`
-     is fixed at build time);
-   - set `CORS_ORIGIN` to the public frontend URL;
-   - run the live Client_Key check once with `TRUST_PROXY=true` behind Cloudflare Tunnel
-     (haunted-house design, "Deployment check of the Client_Key").
+## Next phase: deployment, demo video and write-up
+- No spec exists yet. Decide whether deployment needs a spec; if so create it under
+  `.kiro/specs/` and get each document reviewed before writing code.
+- Deployment must:
+  - build the haunted-house image with the public engine URL (`NEXT_PUBLIC_ENGINE_URL`
+    is fixed at build time);
+  - set `CORS_ORIGIN` to the public frontend URL;
+  - run the live Client_Key check once with `TRUST_PROXY=true` behind Cloudflare Tunnel
+    (haunted-house design, "Deployment check of the Client_Key");
+  - pass `NARRATOR_API_KEY` through the host environment only, never in a file or image.
+- Then record the demo video and write the project write-up.
+
 
 ## Known open issues to keep in mind
 - After a fast payments restart, failed requests stay in the 15s rate window, so the

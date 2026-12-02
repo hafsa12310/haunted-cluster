@@ -11,6 +11,7 @@ import {
   parseForecastCleared,
   parseIncident,
   parseIncidentList,
+  parseNarration,
   parseSnapshot,
 } from '../state/validate';
 import type { ClusterAction } from '../state/cluster-state';
@@ -69,10 +70,10 @@ function eventHandler<T>(
   };
 }
 
-// 'narrator:message' is excluded until the ghost-narrator frontend task (task 8) subscribes to it.
-type HandledEvent = Exclude<keyof ServerToClientEvents, 'narrator:message'>;
+type HandledEvent = keyof ServerToClientEvents;
 
 const EVENT_HANDLERS: Record<HandledEvent, EventHandler> = {
+  'narrator:message': eventHandler(parseNarration, (payload) => ({ type: 'narrator:message', payload })),
   'cluster:snapshot': eventHandler(parseSnapshot, (snapshot, s) => ({
     type: 'snapshot',
     snapshot,

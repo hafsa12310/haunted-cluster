@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import type { Clock } from '../config/config.module';
 import type { EngineConfig } from '../config/engine-config';
-import { FakeAiClient } from './ai-client';
+import { FakeAiClient, ProviderError } from './ai-client';
 import type { NarrationCache } from './narration-cache';
 import type { NarratorConfig } from './narrator-config';
 import { NarratorMetricsService } from './narrator-metrics.service';
@@ -227,6 +227,30 @@ describe('NarratorService provider errors and key redaction', () => {
     expect(internals(h.service).callTimestampsMs).toHaveLength(1);
     expect(logs.length).toBeGreaterThan(0);
     for (const line of logs) expect(line).not.toContain(KEY);
+  });
+
+  it('extends detail with safe provider diagnostics and nothing else', async () => {
+    const error = new ProviderError(`HTTP 429 with ${KEY} and secret prompt words`, {
+      status: 429,
+      code: 'insufficient_quota',
+      type: 'invalid_request_error',
+    });
+    const h = make(FakeAiClient.failing(error));
+    expect(await h.service.narrate(opened())).toBeNull();
+    const line = logs.find((l) => l.includes('outcome=fallback_error')) ?? '';
+    expect(line).toContain(
+      'detail=ProviderError status=429 code=insufficient_quota type=invalid_request_error',
+    );
+    expect(line).not.toContain('secret prompt words');
+    expect(line).not.toContain(KEY);
+  });
+
+  it('reports an empty provider answer with its finish reason', async () => {
+    const error = new ProviderError('empty', { status: 200, empty: true, finishReason: 'length' });
+    const h = make(FakeAiClient.failing(error));
+    await h.service.narrate(opened());
+    const line = logs.find((l) => l.includes('outcome=fallback_error')) ?? '';
+    expect(line).toContain('detail=ProviderError status=200 finish=length empty=true');
   });
 
   it('never logs the key when the provider response contains it', async () => {

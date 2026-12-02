@@ -8,6 +8,7 @@ import type {
   ForecastClearedPayload,
   Incident,
   MemoryForecast,
+  NarrationPayload,
 } from '@haunted-cluster/shared';
 
 type Obj = Record<string, unknown>;
@@ -123,4 +124,23 @@ export function parseForecast(raw: unknown): MemoryForecast | null {
 export function parseForecastCleared(raw: unknown): ForecastClearedPayload | null {
   if (!isObj(raw) || !isStr(raw.service) || !isStr(raw.reason)) return null;
   return raw as unknown as ForecastClearedPayload; // Justified: fields checked above.
+}
+
+const NARRATION_KINDS: readonly string[] = ['opened', 'resolved', 'forecast'];
+const NARRATION_SEVERITIES: readonly string[] = ['info', 'warning', 'alarm'];
+const NARRATION_SOURCES: readonly string[] = ['ai', 'fallback'];
+const NARRATION_TEXT_MAX = 600;
+
+const isNonEmptyStr = (v: unknown): v is string => isStr(v) && v.length > 0;
+
+/** Requirements: 7.8, 11.6. */
+export function parseNarration(raw: unknown): NarrationPayload | null {
+  if (!isObj(raw)) return null;
+  if (!isNonEmptyStr(raw.id) || !isNonEmptyStr(raw.ref)) return null;
+  if (!isStr(raw.kind) || !NARRATION_KINDS.includes(raw.kind)) return null;
+  if (!isStr(raw.severity) || !NARRATION_SEVERITIES.includes(raw.severity)) return null;
+  if (!isStr(raw.source) || !NARRATION_SOURCES.includes(raw.source)) return null;
+  if (!isStr(raw.text) || raw.text.length < 1 || raw.text.length > NARRATION_TEXT_MAX) return null;
+  if (!isStr(raw.at) || Number.isNaN(Date.parse(raw.at))) return null;
+  return raw as unknown as NarrationPayload; // Justified: every field was checked above.
 }

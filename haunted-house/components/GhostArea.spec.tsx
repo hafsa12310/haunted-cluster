@@ -45,6 +45,43 @@ describe('GhostArea', () => {
     expect(items[0].parentElement).toBe(items[1].parentElement);
   });
 
+  it('renders narrator and rule-based messages with identical structure in one live region', () => {
+    render(
+      <GhostArea
+        messages={[
+          msg('n', 'narrated text', { source: 'narrator' }),
+          msg('r', 'rule text', { source: 'incident:opened' }),
+        ]}
+      />,
+    );
+    const [narrator, rule] = screen.getAllByRole('listitem');
+    const log = screen.getByTestId('ghost-log');
+    expect(log.contains(narrator)).toBe(true);
+    expect(log.contains(rule)).toBe(true);
+    expect(narrator.parentElement).toBe(rule.parentElement);
+
+    // Normalise the only two permitted differences, then compare the markup.
+    const normalise = (li: Element): string => {
+      const clone = li.cloneNode(true) as Element;
+      clone.removeAttribute('data-source');
+      const text = clone.querySelector('.ghost-text');
+      if (text) text.textContent = '';
+      return clone.outerHTML;
+    };
+    expect(narrator.getAttribute('data-source')).toBe('narrator');
+    expect(rule.getAttribute('data-source')).toBe('incident:opened');
+    expect(normalise(narrator)).toBe(normalise(rule));
+    expect(narrator.querySelector('.ghost-text')?.textContent).toBe('narrated text');
+    expect(rule.querySelector('.ghost-text')?.textContent).toBe('rule text');
+  });
+
+  it('renders HTML in a narrator message as literal characters', () => {
+    const text = '<img src=x onerror=alert(1)> <b>bold</b>';
+    const { container } = render(<GhostArea messages={[msg('n', text, { source: 'narrator' })]} />);
+    expect(screen.getByRole('listitem').textContent).toContain(text);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('b')).toBeNull();
+  });
   it('shows an empty state and keeps the live region', () => {
     render(<GhostArea messages={[]} />);
     expect(screen.getByTestId('no-ghost-messages')).toBeTruthy();

@@ -4,6 +4,7 @@
 import type {
   AnomalyReading,
   ChaosEvent,
+  NarrationPayload,
   ClusterSnapshot,
   ForecastClearReason,
   Incident,
@@ -35,6 +36,7 @@ export interface ClusterState {
 }
 
 export type ClusterAction =
+  | { type: 'narrator:message'; payload: NarrationPayload }
   | { type: 'connection'; event: 'connect' | 'connect_error' | 'disconnect'; atMs: number }
   | { type: 'snapshot'; snapshot: ClusterSnapshot; atMs: number; pageVisible: boolean }
   | { type: 'incident:list'; open: Incident[] }

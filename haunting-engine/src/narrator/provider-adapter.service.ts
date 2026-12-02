@@ -10,10 +10,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ENGINE_CONFIG } from '../config/config.module';
 import type { EngineConfig } from '../config/engine-config';
-import type { AiClient, AiCompletionRequest } from './ai-client';
+import { ProviderError, safeToken, type AiClient, type AiCompletionRequest } from './ai-client';
 
-/** Rough characters-per-token ratio used to size `max_tokens` from NARRATOR_MAX_CHARS. */
-const CHARS_PER_TOKEN = 2;
+/**
+ * Fixed completion budget. Reasoning models spend tokens on hidden thinking
+ * before the answer, so a budget derived from NARRATOR_MAX_CHARS would cut the
+ * answer off. The validator already enforces the character limit.
+ */
+const MAX_COMPLETION_TOKENS = 1024;
+
+/** Keeps the model's hidden reasoning short; only `message.content` is ever read. */
+const REASONING_EFFORT = 'low';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -28,14 +35,15 @@ export class ProviderAdapterService implements AiClient {
   }
 
   async complete(request: AiCompletionRequest): Promise<string> {
-    const { apiKey, maxChars } = this.config.narrator;
+    const { apiKey } = this.config.narrator;
     const body = JSON.stringify({
       model: request.model,
       messages: [
         { role: 'system', content: request.system },
         { role: 'user', content: request.user },
       ],
-      max_tokens: Math.ceil(maxChars / CHARS_PER_TOKEN),
+      max_completion_tokens: MAX_COMPLETION_TOKENS,
+      reasoning_effort: REASONING_EFFORT,
     });
 
     let response: Response;
@@ -59,26 +67,59 @@ export class ProviderAdapterService implements AiClient {
       }
       // Only the error name is reported: the message could echo request details.
       const name = isRecord(error) && typeof error.name === 'string' ? error.name : 'Error';
-      throw new Error(`Narrator provider request failed: ${name}`);
+      const cause = isRecord(error) && isRecord(error.cause) ? safeToken(error.cause.code) : undefined;
+      throw new ProviderError(`Narrator provider request failed: ${name}`, {
+        cause: cause ?? safeToken(name),
+      });
     }
 
     if (!response.ok) {
-      throw new Error(`Narrator provider returned HTTP ${response.status}`);
+      const { code, type } = await readErrorFields(response);
+      throw new ProviderError(`Narrator provider returned HTTP ${response.status}`, {
+        status: response.status,
+        code,
+        type,
+      });
     }
 
     let parsed: unknown;
     try {
       parsed = await response.json();
     } catch {
-      throw new Error('Narrator provider response body was unreadable');
+      throw new ProviderError('Narrator provider response body was unreadable', {
+        status: response.status,
+      });
     }
 
     const content = extractContent(parsed);
     if (content === undefined || content.trim() === '') {
-      throw new Error('Narrator provider returned an empty answer');
+      throw new ProviderError('Narrator provider returned an empty answer', {
+        status: response.status,
+        empty: true,
+        finishReason: extractFinishReason(parsed),
+      });
     }
     return content;
   }
+}
+
+/** Reads only `error.code` and `error.type` from an error body; never the message text. */
+async function readErrorFields(
+  response: Response,
+): Promise<{ code?: string; type?: string }> {
+  try {
+    const body: unknown = await response.json();
+    if (!isRecord(body) || !isRecord(body.error)) return {};
+    return { code: safeToken(body.error.code), type: safeToken(body.error.type) };
+  } catch {
+    return {};
+  }
+}
+
+function extractFinishReason(parsed: unknown): string | undefined {
+  if (!isRecord(parsed) || !Array.isArray(parsed.choices)) return undefined;
+  const first: unknown = parsed.choices[0];
+  return isRecord(first) ? safeToken(first.finish_reason) : undefined;
 }
 
 function extractContent(parsed: unknown): string | undefined {

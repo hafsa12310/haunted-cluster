@@ -114,7 +114,7 @@ Tasks 1 and 2 cover shared types, configuration, env files and compose. Tasks 4 
     - Export `AiCompletionRequest`, `AiClient`, the `AI_CLIENT` injection token and the test-only `FakeAiClient` (scripted text, delay or error, no network).
     - _Requirements: R8.1, R8.9_
   - [x] 6.2 Implement `provider-adapter.service.ts`
-    - `ProviderAdapterService implements AiClient`: one `POST ${baseUrl}/chat/completions` with the built-in `fetch`, `Authorization: Bearer <key>` as the only place the key appears, `AbortSignal.timeout(request.timeoutMs)`, a body of model, system and user messages and `max_tokens`. Throw on a non-2xx status, a network error, a timeout (keep `error.name === 'TimeoutError'` distinguishable), an unreadable body or an empty answer. This is the only file in the repository that contains a provider URL.
+    - `ProviderAdapterService implements AiClient`: one `POST ${baseUrl}/chat/completions` with the built-in `fetch`, `Authorization: Bearer <key>` as the only place the key appears, `AbortSignal.timeout(request.timeoutMs)`, a body of model, system and user messages, a fixed `max_completion_tokens` of 1024 and `reasoning_effort: "low"` (only `message.content` is read). Throw on a non-2xx status, a network error, a timeout (keep `error.name === 'TimeoutError'` distinguishable), an unreadable body or an empty answer. This is the only file in the repository that contains a provider URL.
     - Write unit tests with a stubbed global `fetch`: default base URL, `NARRATOR_BASE_URL` override, each error mapping, and no real network connection.
     - _Requirements: R6.5, R6.6, R8.1, R8.3, R8.10_
   - [x] 6.3 Write property test for the key staying in the Authorization header
@@ -158,63 +158,63 @@ Tasks 1 and 2 cover shared types, configuration, env files and compose. Tasks 4 
     - With a distinctive key set in the test config and a `FakeAiClient` that fails and echoes the key in its error, assert the key is absent from every `narrator:message` payload, from the `/health`, `/metrics` and `/api/snapshot` response bodies and headers (including a failed request), and from every captured log line, including startup and config-error output.
     - _Requirements: R1.3, R1.4, R1.7, R1.9, R8.7_
 
-- [ ] 7. Checkpoint C - Engine: tests green and real boot
-  - [ ] 7.1 Run the engine tests and build
+- [x] 7. Checkpoint C - Engine: tests green and real boot
+  - [x] 7.1 Run the engine tests and build
     - Run `npm run build:shared`, `npm test` and `npm run build` in `haunting-engine/`. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: R11.1, R11.5_
-  - [ ] 7.2 Real boot with `NARRATOR_API_KEY` unset
+  - [x] 7.2 Real boot with `NARRATOR_API_KEY` unset
     - Run `docker compose up --build`, receive a successful `/health` response from the engine within 60 seconds, confirm the log has one "narrator inactive" line, `GET /metrics` on the engine shows all seven `narrator_requests_total` series at 0, and the frontend still shows its rule-based ghost messages after a chaos trigger from the UI or the engine chaos proxy.
     - _Requirements: R1.8, R10.2, R11.8, R11.9_
 
-- [ ] 8. Frontend wiring
-  - [ ] 8.1 Add `parseNarration` to `haunted-house/state/validate.ts`
+- [x] 8. Frontend wiring
+  - [x] 8.1 Add `parseNarration` to `haunted-house/state/validate.ts`
     - `parseNarration(raw: unknown): NarrationPayload | null` in the style of the existing helpers: non-empty string `id` and `ref`, `kind` in the three values, `severity` in the three values, `source` in `ai` and `fallback`, `text` 1 to 600 characters, `at` a string that `Date.parse` accepts. Extend `validate.spec.ts` with one example per rejected field and one valid payload.
     - _Requirements: R7.8, R11.6_
-  - [ ] 8.2 Write property test for invalid payloads
+  - [x] 8.2 Write property test for invalid payloads
     - In `validate.narration.prop.spec.ts`: **Property 13: Invalid narration payloads are always ignored by the frontend.** For arbitrary payloads with at least one invalid `text`, `severity` or `at`, `parseNarration` returns null and a `narrator:message` event delivered through `createEngineConnection` leaves the ghost list unchanged and throws nothing.
     - **Validates: Requirements R7.8**
-  - [ ] 8.3 Handle `narrator:message` in the socket client, action type and store
+  - [x] 8.3 Handle `narrator:message` in the socket client, action type and store
     - Add `{ type: 'narrator:message'; payload: NarrationPayload }` to `ClusterAction` in `state/cluster-state.ts` (no new reducer case). Add the handler `eventHandler(parseNarration, payload => ({ type: 'narrator:message', payload }))` to `EVENT_HANDLERS` in `lib/socket-client.ts`. In `hooks/useClusterStore.ts` add the branch that builds a `GhostMessage` from the payload (`id`, `text`, `severity`, `at`, `source: 'narrator'`) and passes it to `ghostReducer`, the same path as every other ghost message, with no reordering by `at`. Import all types from `@haunted-cluster/shared`; define none locally. `GhostArea.tsx` stays unchanged and renders `text` as a plain text node.
     - _Requirements: R7.2, R7.6, R7.7, R7.9, R7.10, R7.11_
-  - [ ] 8.4 Write unit tests for the store path
+  - [x] 8.4 Write unit tests for the store path
     - A valid payload becomes one ghost message with `source: 'narrator'` and the payload's `id`, `text`, `severity` and `at`; an invalid payload leaves the ghost state unchanged; a repeated `id` is ignored; a narrator message arriving after the rule-based message for the same event is listed first and both are kept; HTML in `text` is rendered as literal characters.
     - _Requirements: R7.6, R7.8, R7.9, R7.10, R7.11, R11.6_
-  - [ ] 8.5 Write property test for duplicate ids
+  - [x] 8.5 Write property test for duplicate ids
     - In `state/ghost-messages.narrator.prop.spec.ts`: **Property 14: Duplicate narration ids are idempotent in the ghost list.** Adding a message with an existing `id` a second time, with any other fields, gives the same list as adding it once.
     - **Validates: Requirements R7.9**
-  - [ ] 8.6 Write the Ghost_Area layout test
+  - [x] 8.6 Write the Ghost_Area layout test
     - In `components/GhostArea.spec.tsx` assert that a narrator message and a rule-based message render the same list item structure inside the same live region, differing only in `data-source` and text, and that `GhostArea.tsx` has no layout change.
     - _Requirements: R7.7, R11.6_
-  - [ ] 8.7 Write the no-secret-in-frontend check
+  - [x] 8.7 Write the no-secret-in-frontend check
     - Add a Jest spec in `haunted-house/` that reads every source file under `haunted-house/` (excluding `node_modules`, `.next` and spec files) and asserts zero occurrences of `NARRATOR_API_KEY`, `api.openai.com`, `chat/completions` and any provider SDK name. In `haunted-house/scripts/` add a build-output check script that does the same for the `.next` output, and wire it as an npm script so Checkpoint D can run it.
     - _Requirements: R1.5_
 
-- [ ] 9. Checkpoint D - Frontend: tests green and real boot
-  - [ ] 9.1 Run the frontend tests and build
+- [x] 9. Checkpoint D - Frontend: tests green and real boot
+  - [x] 9.1 Run the frontend tests and build
     - Run `npm test` and `npm run build` in `haunted-house/`, then the build-output check script from task 8.7. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: R1.5, R11.6, R11.10_
-  - [ ] 9.2 Real boot with `NARRATOR_API_KEY` unset
+  - [x] 9.2 Real boot with `NARRATOR_API_KEY` unset
     - Run `docker compose up --build`, receive a successful `/health` response from the engine and the frontend within 60 seconds, trigger one chaos fault from the UI, and confirm the ghost area shows rule-based messages only and no console error appears.
     - _Requirements: R7.4, R8.8, R11.8_
 
-- [ ] 10. Final milestone - Manual check with a real provider
-  - [ ] 10.1 Run the real-provider check
+- [x] 10. Final milestone - Manual check with a real provider
+  - [x] 10.1 Run the real-provider check
     - Ask the user to supply a `NARRATOR_API_KEY` through the host environment, since the key must never be written to a file. Start the stack with `docker compose up --build`, trigger one incident through chaos from the UI or the engine chaos proxy (`POST /api/chaos/...`; never the victim-app `/chaos/*` endpoints), and confirm that exactly one `narrator:message` event with `source: 'ai'` arrives, that it passes the validator (the outcome is `ai`, not `fallback_rejected`), and that `narrator_requests_total{outcome="ai"}` on the engine's `/metrics` rose by 1. Always finish with `POST /api/chaos/reset-all`. If the check fails, stop and report the outcome label and log line, not the key, prompt or response text.
     - _Requirements: R11.12, R10.3_
-  - [ ] 10.2 Record the result in `NOTES.md`
+  - [x] 10.2 Record the result in `NOTES.md`
     - Append an entry at the repository root `NOTES.md` with the date, the provider name, the model name and the result. Do not record the API key, the prompt or the model response text.
     - _Requirements: R11.13_
 
-- [ ] 11. Update the steering documents
-  - [ ] 11.1 Update `.kiro/steering/roadmap.md`
+- [x] 11. Update the steering documents
+  - [x] 11.1 Update `.kiro/steering/roadmap.md`
     - Move `ghost-narrator` to Done with a short summary (provider-neutral OpenAI-compatible adapter, honesty validator, cache, call limits, `narrator:message` event, the measured result from `NOTES.md`), make deployment, demo video and write-up the next phase, and keep the "Known open issues" entries.
     - _Requirements: R11.11_
-  - [ ] 11.2 Update `.kiro/steering/structure.md`
+  - [x] 11.2 Update `.kiro/steering/structure.md`
     - List `src/narrator/` under `haunting-engine/` with its pure files, the service, adapter, metrics and test-only `test-support.ts`, and note that `shared/` now includes `narration.ts`.
     - _Requirements: R11.11_
 
-- [ ] 12. Final checkpoint - Full suites and full stack boot
-  - [ ] 12.1 Run every suite and the full stack
+- [x] 12. Final checkpoint - Full suites and full stack boot
+  - [x] 12.1 Run every suite and the full stack
     - Run the unit suites in `haunting-engine/`, `haunted-house/` and `victim-app/`, then `docker compose up --build` with `NARRATOR_API_KEY` unset, and confirm `/health` on the engine and the frontend, the `NARRATOR_*` entries in `.env.example` and `docker-compose.yml`, zero key values in committed files (`git grep` for key-like strings) and a clean `git status` for secrets. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: R1.6, R11.7, R11.8, R11.9, R11.10_
 

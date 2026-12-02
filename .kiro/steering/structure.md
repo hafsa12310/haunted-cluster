@@ -19,8 +19,16 @@
     - `forecast/` — RSS trend fitting and memory-exhaustion forecasting
     - `similarity/` — incident feature vectors and cosine-similarity matching
     - `test-support.ts` — test-only Poll-sequence generators and `deepFreeze`; never imported by production code
+  - `src/narrator/` — the ghost narrator: server-side AI explanations of incidents
+    - `narrator.module.ts`, `narrator-config.ts` (`NARRATOR_*` env), `narrator.types.ts` — wiring, config and internal types
+    - `narration-facts.ts`, `prompt.ts`, `narration-validator.ts`, `number-words.ts`, `cache-key.ts`, `narration-cache.ts`, `call-budget.ts` — pure files: no I/O, no timers
+    - `ai-client.ts` — provider-neutral `AiClient` interface and safe provider error type
+    - `provider-adapter.service.ts` — OpenAI-compatible adapter; the only file that knows a provider URL
+    - `narrator.service.ts` — impure orchestration; returns a `NarrationPayload` or `null` and never touches `EventsGateway`; `PollerService` emits the event
+    - `narrator-metrics.service.ts`, `narrator.controller.ts` — `narrator_requests_total` and the narrator's `GET /metrics`
+    - `test-support.ts` — test-only generators; never imported by production code
   - `test/` — integration tests against the running stack
-- `shared/` — types-only package (`@haunted-cluster/shared`): interfaces and types, no runtime code. Includes the engine-intelligence types (`intelligence.ts`): anomalies, forecasts, similar incidents and their events.
+- `shared/` — types-only package (`@haunted-cluster/shared`): interfaces and types, no runtime code. Includes the engine-intelligence types (`intelligence.ts`): anomalies, forecasts, similar incidents and their events. Also includes `narration.ts`: `NarrationPayload` and the `narrator:message` event type.
 - `haunted-house/` — Next.js frontend (visuals, audio, chaos triggers, and display of the ghost's messages). Complete. The ghost narrator's LLM calls run server-side, never in the browser.
   - `app/` — App Router: layout, page, globals.css, fonts, `api/health` route
   - `components/` — React components (rooms, house scene, ghost area, chaos controls, banners, audio cues)

@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type { NarrationPayload } from '@haunted-cluster/shared';
 import { CLOCK, ENGINE_CONFIG, type Clock } from '../config/config.module';
 import type { EngineConfig } from '../config/engine-config';
-import { AI_CLIENT, type AiClient } from './ai-client';
+import { AI_CLIENT, ProviderError, type AiClient } from './ai-client';
 import { decideCallAllowed, pruneCallTimestamps } from './call-budget';
 import { cacheKey } from './cache-key';
 import { buildNarrationFacts } from './narration-facts';
@@ -223,9 +223,22 @@ export class NarratorService implements OnModuleInit {
     }
   }
 
-  /** Error class name only; never the message, which could carry provider text. */
+  /**
+   * Error class name plus, for provider errors, safe diagnostics (status, code,
+   * type, empty, finish reason). Never the message, prompt or response text.
+   */
   private describeError(error: unknown): string {
-    return error instanceof Error ? error.name : 'non-error thrown';
+    if (!(error instanceof Error)) return 'non-error thrown';
+    if (!(error instanceof ProviderError)) return error.name;
+    const { status, code, type, empty, finishReason, cause } = error.info;
+    const parts = [error.name];
+    if (status !== undefined) parts.push(`status=${status}`);
+    if (code !== undefined) parts.push(`code=${code}`);
+    if (type !== undefined) parts.push(`type=${type}`);
+    if (cause !== undefined) parts.push(`cause=${cause}`);
+    if (finishReason !== undefined) parts.push(`finish=${finishReason}`);
+    if (empty === true) parts.push('empty=true');
+    return parts.join(' ');
   }
 
   private redact(text: string): string {

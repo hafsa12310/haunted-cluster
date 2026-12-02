@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import type { ClusterSnapshot } from '@haunted-cluster/shared';
+import type { ClusterSnapshot, NarrationPayload } from '@haunted-cluster/shared';
 import type { EngineSocketLike } from '../lib/socket-client';
 import { useClusterStore } from './useClusterStore';
 
@@ -110,5 +110,69 @@ describe('useClusterStore', () => {
     unmount();
     expect(socket.listenerCount()).toBe(0);
     expect(socket.disconnected).toBe(true);
+  });
+  describe('narrator:message', () => {
+    const narration: NarrationPayload = {
+      id: 'narrator:opened:inc-1:2026-01-01T00:00:05.000Z',
+      kind: 'opened',
+      at: '2026-01-01T00:00:05.000Z',
+      severity: 'alarm',
+      text: 'Payments is failing.',
+      source: 'ai',
+      ref: 'inc-1',
+    };
+    const chaos = {
+      id: 'c1',
+      service: 'payments',
+      action: 'memory-leak',
+      params: {},
+      at: '2026-01-01T00:00:00.000Z',
+    };
+
+    it('turns a valid payload into one narrator ghost message', () => {
+      const { socket, result } = setup();
+      act(() => socket.emit('narrator:message', narration));
+      expect(result.current.ghostMessages).toEqual([
+        { id: narration.id, text: narration.text, severity: 'alarm', at: narration.at, source: 'narrator' },
+      ]);
+    });
+
+    it('leaves ghost state unchanged for an invalid payload', () => {
+      const { socket, result } = setup();
+      act(() => socket.emit('chaos:triggered', chaos));
+      const before = result.current.ghostMessages;
+      act(() => {
+        socket.emit('narrator:message', { ...narration, text: 42 });
+        socket.emit('narrator:message', null);
+      });
+      expect(result.current.ghostMessages).toBe(before);
+    });
+
+    it('ignores a repeated id', () => {
+      const { socket, result } = setup();
+      act(() => socket.emit('narrator:message', narration));
+      act(() => socket.emit('chaos:triggered', chaos));
+      const before = result.current.ghostMessages;
+      act(() => socket.emit('narrator:message', { ...narration, text: 'Changed.' }));
+      expect(result.current.ghostMessages).toBe(before);
+      expect(before.map((m) => m.text)).toContain(narration.text);
+    });
+
+    it('lists a later narrator message first and keeps the rule-based one', () => {
+      const { socket, result } = setup();
+      act(() => socket.emit('chaos:triggered', chaos));
+      act(() => socket.emit('narrator:message', narration));
+      const list = result.current.ghostMessages;
+      expect(list).toHaveLength(2);
+      expect(list[0].source).toBe('narrator');
+      expect(list[1].source).not.toBe('narrator');
+    });
+
+    it('keeps HTML in text as literal characters', () => {
+      const { socket, result } = setup();
+      const text = '<img src=x onerror=alert(1)> & <b>bold</b>';
+      act(() => socket.emit('narrator:message', { ...narration, text }));
+      expect(result.current.ghostMessages[0].text).toBe(text);
+    });
   });
 });

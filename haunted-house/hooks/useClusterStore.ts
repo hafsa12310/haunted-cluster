@@ -63,6 +63,13 @@ export function useClusterStore(options: ClusterStoreOptions = {}): ClusterStore
 
   const dispatch = useCallback((action: ClusterAction): void => {
     dispatchCluster(action);
+    if (action.type === 'narrator:message') {
+      const { id, text, severity, at } = action.payload;
+      const narrated: GhostMessage = { id, text, severity, at, source: 'narrator' };
+      // A repeated id is ignored (R7.9); ghostReducer would otherwise move it to the front.
+      setGhostMessages((list) => (list.some((m) => m.id === id) ? list : ghostReducer(list, narrated)));
+      return;
+    }
     const source = toGhostSource(action);
     if (source === null) return;
     const message = buildGhostMessage(source, new Date(nowRef.current()).toISOString());
