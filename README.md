@@ -1,5 +1,7 @@
 # The Haunted Cluster
 
+**Live demo:** http://165.22.57.153:3100
+
 Hear the health of your system. Live metrics from a small service chain (gateway, orders, payments) become a generative horror soundscape and a haunted house, one room per service.
 
 ## Run it

@@ -40,19 +40,31 @@ inclusion: always
   (payments error rate 80% via the engine chaos proxy) produced exactly one
   `narrator:message` with `source: 'ai'` about 13 s later, and the `ai` outcome counter
   rose from 0 to 1 with `fallback_rejected` at 0.
+  - Deployment: live on a DigitalOcean Droplet (Ubuntu 24.04, 2 vCPU / 4 GB, 2 GB swap) at
+  http://165.22.57.153:3100, with the engine at http://165.22.57.153:4000. Oracle Cloud's
+  Always Free Arm capacity was unavailable, so DigitalOcean's 60-day trial credit hosts it
+  through judging (Dec 17 – Jan 30); destroy the Droplet on Jan 30. Visitors connect
+  directly over plain HTTP, with no Cloudflare Tunnel or other proxy, so `TRUST_PROXY=false`
+  and the rate-limit key is the direct connection address; the live check returned 429
+  once the limit was reached. A DigitalOcean cloud firewall allows inbound 22, 3100 and
+  4000 only, because Docker's published ports bypass ufw; the victim app (3000–3002) and
+  Prometheus (9090) are unreachable from outside. The haunted-house image was built with
+  `NEXT_PUBLIC_ENGINE_URL=http://165.22.57.153:4000` and `CORS_ORIGIN` set to the public
+  frontend URL. The narrator uses Groq (`openai/gpt-oss-120b`), with the key passed through
+  the host shell only. Tagged `v1.0.1`.
 
 
-## Next phase: deployment, demo video and write-up
-- No spec exists yet. Decide whether deployment needs a spec; if so create it under
-  `.kiro/specs/` and get each document reviewed before writing code.
-- Deployment must:
-  - build the haunted-house image with the public engine URL (`NEXT_PUBLIC_ENGINE_URL`
-    is fixed at build time);
-  - set `CORS_ORIGIN` to the public frontend URL;
-  - run the live Client_Key check once with `TRUST_PROXY=true` behind Cloudflare Tunnel
-    (haunted-house design, "Deployment check of the Client_Key");
-  - pass `NARRATOR_API_KEY` through the host environment only, never in a file or image.
-- Then record the demo video and write the project write-up.
+## Next phase: demo video, write-up and submission
+- No spec needed. Submission deadline: Dec 5, 3:00 AM (GMT+5); aim for the evening of Dec 4.
+- Demo video: under 3 minutes, uploaded to YouTube as public, showing the live site end to
+  end (break a room, hear it, the memory forecast countdown and crash, the ghost's messages).
+- README and Devpost description, including the live URL.
+- Kiro write-up drawn from `.kiro/NOTES.md`: specs, steering, hooks, property tests, and
+  which tasks were built outside Kiro.
+- Before submitting: the repo is public, the license shows in the About section, and
+  `.kiro/` is committed and not in `.gitignore`.
+- Keep the Droplet running and unchanged through judging; rebuilding it needs the same
+  exported variables, including `NEXT_PUBLIC_ENGINE_URL` and the Groq key.
 
 
 ## Known open issues to keep in mind
